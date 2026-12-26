@@ -1,9 +1,9 @@
-const CACHE_NAME = 'tronds-sjakk-v1';
+const CACHE_NAME = 'tronds-sjakk-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './icon.png',
   './dronning.jpg',
   './konge.jpg'
 ];
