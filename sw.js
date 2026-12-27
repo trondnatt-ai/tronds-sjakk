@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tronds-sjakk-v2';
+const CACHE_NAME = 'tronds-sjakk-v3';
 const ASSETS = [
   './',
   './index.html',
