@@ -763,7 +763,6 @@ const I18N = {
     puzzles_title: "Sjakknøtter & Taktikk",
     puzzles_desc: "Finn det beste trekket i stillingen. Klarer du å sette matt eller vinne avgjørende materiell?",
     diff_label: "Vanskelighetsgrad",
-    diff_easy: "🟢 Lett",
     diff_med: "🟡 Middels",
     diff_hard: "🔴 Vanskelig",
     select_puzzle: "Velg oppgave",
@@ -1748,14 +1747,14 @@ function showTab(tab) {
 }
 
 const PUZZLES = [
-  // === MIDDELS (Oppgradert: Matt i 2 og taktiske feller) ===
+  // === MIDDELS ===
   {
     level: "middels",
     title: { no: "Oppgave 1: Dronningoffer", en: "Puzzle 1: Queen sacrifice" },
     theme: { no: "Matt i 2", en: "Mate in 2" },
     prompt: { no: "Hvit ofrer dronningen og setter matt i 2 trekk!", en: "White sacrifices the queen and mates in 2!" },
-    fen: "5rk1/5ppp/8/8/8/3R4/5PPP/2Q3K1 w - - 0 1",
-    solution: ["c1c8", "f8c8", "d3d8"]
+    fen: "5rk1/5ppp/8/8/8/2Q5/5PPP/2R3K1 w - - 0 1",
+    solution: ["c3c8", "f8c8", "c1c8"]
   },
   {
     level: "middels",
@@ -1770,8 +1769,8 @@ const PUZZLES = [
     title: { no: "Oppgave 3: Boden-matt", en: "Puzzle 3: Boden's mate" },
     theme: { no: "Matt i 2", en: "Mate in 2" },
     prompt: { no: "Hvit ofrer dronningen og setter matt med løperne!", en: "White sacrifices the queen and mates with the bishops!" },
-    fen: "2kr4/pppr4/2n5/8/3B4/2Q2B2/PPP5/2K5 w - - 0 1",
-    solution: ["c3c6", "b7c6", "f3a6"]
+    fen: "1rkr4/pp1p4/2n5/4B3/8/2QB4/PPP5/2K5 w - - 0 1",
+    solution: ["c3c6", "b7c6", "d3a6"]
   },
   {
     level: "middels",
@@ -1782,39 +1781,49 @@ const PUZZLES = [
     solution: ["b3b8", "d7b8", "d1d8"]
   },
   {
+    
     level: "middels",
-    title: { no: "Oppgave 5: Dobbelsjakk-matt", en: "Puzzle 5: Double check mate" },
+    title: { no: "Oppgave 5: Dronningoffer på f7", en: "Puzzle 5: Queen sacrifice on f7" },
     theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer dronningen og setter dobbelsjakk-matt!", en: "White sacrifices the queen and delivers double checkmate!" },
-    fen: "r1b1kb1r/pp1n1ppp/2p1p3/q7/4P3/2N5/PPP2PPP/2KR1B1R w - - 0 1",
-    solution: ["d1d8", "e8d8", "c1g5"]
+    prompt: { no: "Hvit ofrer dronningen på f7 og setter matt i 2!", en: "White sacrifices the queen on f7 and mates in 2!" },
+    fen: "3r2k1/5ppp/8/8/8/1Q6/B4PPP/3R2K1 w - - 0 1",
+    solution: ["b3f7", "g8h8", "d1d8"]
   },
-  {
+
+    {
     level: "middels",
     title: { no: "Oppgave 6: Spiddet dronning", en: "Puzzle 6: Queen skewer" },
     theme: { no: "Vinn dronningen", en: "Win the queen" },
-    prompt: { no: "Hvit tvinger kongen unna og vinner dronningen!", en: "White forces the king aside and wins the queen!" },
-    fen: "4k3/4q3/8/8/8/8/8/R3K3 w - - 0 1",
-    solution: ["a1a8", "e8f7", "a8a7"]
+    prompt: { no: "Hvit spidder kongen og vinner dronningen!", en: "White skewers the king and wins the queen!" },
+    fen: "4k2q/8/8/8/8/8/8/R5K1 w - - 0 1",
+    solution: ["a1a8", "e8f7", "a8h8"]
   },
-  {
+
+                     {
     level: "middels",
     title: { no: "Oppgave 7: Tårnoffer i hjørnet", en: "Puzzle 7: Corner rook sacrifice" },
     theme: { no: "Matt i 2", en: "Mate in 2" },
     prompt: { no: "Hvit ofrer tårnet og setter matt i 2 trekk!", en: "White sacrifices the rook and mates in 2!" },
-    fen: "5rk1/5p1p/6pB/8/8/8/5PPP/6KR w - - 0 1",
-    solution: ["h1h8", "g8h8", "h6g7"]
+    fen: "5rk1/5pp1/4p3/6N1/8/3Q4/q4PP1/6KR w - - 0 1",
+    solution: ["h1h8", "g8h8", "d3h7"]
   },
-  {
+
+               {
     level: "middels",
     title: { no: "Oppgave 8: Mellomtrekk på f7", en: "Puzzle 8: Decoy on f7" },
     theme: { no: "Vinn dronningen", en: "Win the queen" },
     prompt: { no: "Hvit lokker kongen inn i en dødelig avdekkersjakk!", en: "White lures the king into a deadly discovered check!" },
-    fen: "5k2/4Rppp/2q5/8/8/2B5/5PPP/6K1 w - - 0 1",
-    solution: ["e7f7", "f8g8", "f7g7", "g8h8", "g7c7"]
+    fen: "3r1k2/4Rp2/7q/8/8/1B6/5PPP/6K1 w - - 0 1",
+    solution: ["e7f7", "f8g8", "f7f6", "g8h8", "f6h6"]
   },
 
-  // === VANSKELIG (Nye: Matt i 3–4 trekk og dype kombinasjoner) ===
+
+
+
+
+
+
+  // === VANSKELIG ===
   {
     level: "vanskelig",
     title: { no: "Oppgave 1: Philidors kvelermatt", en: "Puzzle 1: Philidor's smothered mate" },
@@ -1823,52 +1832,106 @@ const PUZZLES = [
     fen: "r5rk/6pp/8/4N3/8/1Q6/5PPP/6K1 w - - 0 1",
     solution: ["e5f7", "h8g8", "f7h6", "g8h8", "b3g8", "a8g8", "h6f7"]
   },
-  {
+          {
     level: "vanskelig",
     title: { no: "Oppgave 2: Løperofferet (Greek Gift)", en: "Puzzle 2: Greek gift sacrifice" },
     theme: { no: "Matt i 3", en: "Mate in 3" },
     prompt: { no: "Klassisk angrep! Ofr løperen på h7 og sett matt i 3!", en: "Classic attack! Sacrifice the bishop on h7 and mate in 3!" },
-    fen: "r1bq1rk1/ppp2ppp/2n5/3np3/2B5/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 0 1",
-    solution: ["c4h7", "g8h7", "f3g5", "h7g8", "d1h5"]
+    fen: "r1bq2k1/ppp3pp/p1n5/4p3/3P1P2/1BNB1N2/PPP3PP/R2Q1RK1 w - - 0 1",
+    solution: ["d3h7", "g8h7", "f3g5", "h7h8", "d1h5"]
   },
+
+
+
+
+       {
+  level: "vanskelig",
+  title: {
+    no: "Oppgave 3: Det ultimate dronningofferet",
+    en: "Puzzle 3: The Ultimate Queen Sacrifice"
+  },
+  theme: {
+    no: "Matt i 3",
+    en: "Mate in 3"
+  },
+  prompt: {
+    no: "Hvit trekker først. Finn den geniale kombinasjonen som tvinger svart til å ta dronningen før springeren setter kvelermatt!",
+    en: "White to move. Find the brilliant combination that forces Black to capture the queen before the knight delivers smothered mate!"
+  },
+  fen: "5rk1/5Npp/4Q3/8/8/8/6PP/6K1 w - - 0 1",
+  solution: [
+    "f7h6",
+    "g8h8",
+    "e6g8",
+    "f8g8",
+    "h6f7"
+  ]
+},
+
+
+
+
+ {
+  level: "vanskelig",
+  title: {
+    no: "Oppgave 4: Det skjulte dobbelt-offeret",
+    en: "Puzzle 4: The Hidden Double Sacrifice"
+  },
+  theme: {
+    no: "Matt i 3",
+    en: "Mate in 3"
+  },
+  prompt: {
+    no: "Hvit trekker først. Svart har flere forsvarere, og stillingen virker komplisert. Finn den presise kombinasjonen som ofrer begge tårnene og avslutter med sjakkmatt!",
+    en: "White to move. Black has multiple defenders and the position looks complicated. Find the precise combination that sacrifices both rooks and ends in checkmate!"
+  },
+  fen: "1rr2k2/p4ppp/n3p2b/8/3R3Q/2N5/1B4PP/3R2K1 w - - 0 1",
+  solution: [
+    "d4d8",
+    "c8d8",
+    "d1d8",
+    "b8d8",
+    "h4d8"
+  ]
+},
   {
-    level: "vanskelig",
-    title: { no: "Oppgave 3: Kvelermatt med tårn", en: "Puzzle 3: Rook smothered mate" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Hvit tvinger svarts egne brikker til å stenge inne kongen!", en: "White forces Black's own pieces to trap the king!" },
-    fen: "5rk1/5ppp/8/4N3/8/8/5PPP/4R1K1 w - - 0 1",
-    solution: ["e5d7", "f8d8", "e1e8", "d8e8", "d7f6"]
+  level: "vanskelig",
+  title: {
+    no: "Oppgave 5: Damianos dødelige tårnoffer",
+    en: "Puzzle 5: Damiano's Deadly Rook Sacrifice"
   },
-  {
-    level: "vanskelig",
-    title: { no: "Oppgave 4: Dobbelt tårnoffer", en: "Puzzle 4: Double rook sacrifice" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Rydd baklinjen! Ofr begge tårnene for matt i 3 trekk!", en: "Clear the back rank! Sacrifice both rooks for mate in 3!" },
-    fen: "3r2k1/5ppp/8/8/8/2B5/5PPP/3RR1K1 w - - 0 1",
-    solution: ["d1d8", "d8d8", "e1e8", "d8e8", "c3g7"]
+  theme: {
+    no: "Matt i 3",
+    en: "Mate in 3"
   },
-  {
-    level: "vanskelig",
-    title: { no: "Oppgave 5: Damianos matt", en: "Puzzle 5: Damiano's mate" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Åpne h-linjen med et tårnoffer og sett matt i 3!", en: "Open the h-file with a rook sacrifice and mate in 3!" },
-    fen: "5rk1/6pp/6P1/8/8/6Q1/7P/6KR w - - 0 1",
-    solution: ["h1h8", "g8h8", "g3h4", "h8g8", "h4h7"]
+  prompt: {
+    no: "Hvit trekker først. Svart har flere aktive brikker, men kongen har en skjult svakhet. Finn tårnofferet som åpner veien for en dødelig dronningkombinasjon!",
+    en: "White to move. Black has several active pieces, but the king has a hidden weakness. Find the rook sacrifice that opens the way for a deadly queen combination!"
   },
+  fen: "5rk1/pp3pp1/2n1p1P1/b7/2B5/1N6/P4P2/3Q2KR w - - 0 1",
+  solution: [
+    "h1h8",
+    "g8h8",
+    "d1h5",
+    "h8g8",
+    "h5h7"
+  ]
+},
+
   {
     level: "vanskelig",
     title: { no: "Oppgave 6: Avledningsmanøver", en: "Puzzle 6: Deflection tactic" },
     theme: { no: "Matt i 3", en: "Mate in 3" },
     prompt: { no: "Overbelast svarts forsvar og tving frem matt i 3 trekk!", en: "Overload Black's defense and force mate in 3!" },
-    fen: "2r2rk1/5ppp/8/8/8/2Q5/5PPP/3R2K1 w - - 0 1",
-    solution: ["c3c8", "f8c8", "d1d8", "c8d8", "g2g3"]
+    fen: "3r1rk1/5ppp/8/8/8/2Q5/5PPP/2RR2K1 w - - 0 1",
+    solution: ["c3c8", "f8c8", "c1c8", "d8e8", "c8e8"]
   },
   {
     level: "vanskelig",
     title: { no: "Oppgave 7: Dronningjakt på f7", en: "Puzzle 7: Queen hunt on f7" },
     theme: { no: "Matt i 3", en: "Mate in 3" },
     prompt: { no: "Lokk kongen ut i åpent lende og sett matt i 3!", en: "Lure the king into the open and mate in 3!" },
-    fen: "r4rk1/pp3ppp/8/8/2B5/5Q2/PP3PPP/R5K1 w - - 0 1",
+    fen: "5rk1/pp3ppp/8/8/2B5/5Q2/PP3PPP/R5K1 w - - 0 1",
     solution: ["c4f7", "f8f7", "f3f7", "g8h8", "f7f8"]
   },
   {
@@ -1876,8 +1939,8 @@ const PUZZLES = [
     title: { no: "Oppgave 8: Kryssild på kongefløyen", en: "Puzzle 8: Kingside crossfire" },
     theme: { no: "Matt i 3", en: "Mate in 3" },
     prompt: { no: "Kombiner springer, løper og dronning for matt i 3!", en: "Combine knight, bishop, and queen for mate in 3!" },
-    fen: "5rk1/5ppp/8/4N3/2B5/5Q2/5PPP/6K1 w - - 0 1",
-    solution: ["c4f7", "f8f7", "f3f7", "g8h8", "f7f8"]
+    fen: "5rk1/5p1p/8/6N1/2B5/7Q/1B3PPP/6K1 w - - 0 1",
+    solution: ["c4f7", "f8f7", "h3c8", "f7f8", "c8e6"]
   }
 ];
 
@@ -1895,8 +1958,8 @@ function pParseFEN(fen) {
   });
   return { grid: g, turn: t || "w" };
 }
-
 function pSetLevel(lvl) {
+  if (!PUZZLES.some(p => p.level === lvl)) lvl = "middels";
   pLevel = lvl;
   pFiltered = PUZZLES.filter(p => p.level === lvl);
   const sel = document.getElementById("puzzleSelect");
@@ -1907,6 +1970,7 @@ function pSetLevel(lvl) {
   });
   pLoad(0);
 }
+
 
 function pLoad(idx) {
   pIdx = idx; pStep = 0; pSel = null; pHint = null; pLast = null;
@@ -2002,11 +2066,10 @@ pSetLevel("middels");
 // Aktiver lagret språk ved oppstart
 setLanguage(currentLang);
 
-setLanguage(currentLang);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js');
+//navigator.serviceWorker.register('./sw.js');
   });
 }
 
