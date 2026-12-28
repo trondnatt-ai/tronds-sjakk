@@ -85,26 +85,34 @@
   transition: background-color 0.2s;
 }
 
+/* Knappen "Nytt parti" */
 .btn-primary {
-  background-color: #0c2b16 !important;
+  background-color: #429e65 !important; /* Lysere, behagelig grønnfarge */
   color: #ffffff !important;
-  border: 1px solid #184d29 !important;
+  border: 1px solid #53b879 !important;
   box-shadow: none;
 }
 
 .btn-primary:hover { 
-  background-color: #133d21 !important; 
+  background-color: #368554 !important; /* Litt mørkere ved musepeker */
 }
 
+
+
+
+
+
+/* Knappen "Omkamp" */
 .btn-secondary {
-  background-color: #4a1c07 !important;
+  background-color: #334155 !important; /* Ny nøytral skifergrå farge */
   color: #ffffff !important;
-  border: 1px solid #752f0f !important;
+  border: 1px solid #475569 !important;
 }
 
 .btn-secondary:hover { 
-  background-color: #61260b !important; 
+  background-color: #475569 !important; 
 }
+
 
 
 
@@ -775,7 +783,7 @@ body, button, select, input, .modal-content {
     <h2 id="winnerText">Hvit vinner!</h2>
     <p id="reasonText">Ved sjakk matt</p>
     <div class="modal-buttons">
-      <button id="newGameBtn" class="btn btn-primary" data-i18n="modal_new">Nytt parti</button>
+      <button id="newGameBtn" class="btn btn-primary" data-i18n="modal_new">Nytt spill</button>
       <button id="rematchBtn" class="btn btn-secondary" data-i18n="modal_rematch">Omkamp</button>
     </div>
   </div>
@@ -835,7 +843,7 @@ const I18N = {
     btn_next: "Neste oppgave ➔",
     solved_label: "Løste oppgaver:",
     footer_text: "© 2026 Tronds Sjakk. Laget for sjakkglade spillere.",
-    modal_new: "Nytt parti",
+    modal_new: "Nytt spill",
     modal_rematch: "Omkamp",
     p_solved: "🎉 Riktig! Oppgaven er løst.",
     p_good: "Bra trekk! Motstanderen svarer...",
