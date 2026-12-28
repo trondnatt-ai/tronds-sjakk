@@ -68,9 +68,14 @@
 }
 
 .close-btn:hover { color: #ffffff; }
-.trophy-icon { font-size: 40px; margin-bottom: 10px; }
-.modal-content h2 { margin: 0; font-size: 26px; font-weight: 800; }
-.modal-content p { margin: 6px 0 24px 0; color: #cbd5e1; font-size: 15px; }
+.trophy-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 12px rgba(229, 184, 75, 0.45));
+}
+
 
 .modal-buttons {
   display: flex;
@@ -787,19 +792,40 @@ body, button, select, input, .modal-content {
 <footer data-i18n="footer_text">
   &copy; 2026 Tronds Sjakk. Laget for sjakkglade spillere.
 </footer>
-
 <div id="winModal" class="modal-overlay">
   <div class="modal-content">
-    <button id="closeModal" class="close-btn">&times;</button>
-    <div id="modalIcon" class="trophy-icon">🏆</div>
-    <h2 id="winnerText">Hvit vinner!</h2>
-    <p id="reasonText">Ved sjakk matt</p>
+    <button id="closeModal" class="close-btn">×</button>
+<div id="modalIcon" class="trophy-icon" aria-hidden="true">
+  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+    <defs>
+      <linearGradient id="goldGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFF3B0"/>
+        <stop offset="45%" stop-color="#E5B84B"/>
+        <stop offset="100%" stop-color="#9E7316"/>
+      </linearGradient>
+    </defs>
+    <!-- Håndtak -->
+    <path d="M18 16H11C9.5 16 8 17.5 8 19.5C8 25.5 12.5 30 18.5 30H20" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M46 16H53C54.5 16 56 17.5 56 19.5C56 25.5 51.5 30 45.5 30H44" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Beger -->
+    <path d="M18 11H46V24C46 32.5 39.7 39 32 39C24.3 39 18 32.5 18 24V11Z" fill="url(#goldGrad)" stroke="#FFF3B0" stroke-width="1.2"/>
+    <!-- Stett og sokkel -->
+    <path d="M29 39H35V48H29V39Z" fill="url(#goldGrad)"/>
+    <path d="M21 48H43L45 53H19L21 48Z" fill="url(#goldGrad)" stroke="#FFF3B0" stroke-width="1"/>
+    <rect x="16" y="53" width="32" height="4" rx="1.5" fill="#7A560B"/>
+  </svg>
+</div>
+    <div id="winnerText" style="font-size:24px; font-weight:bold; margin-bottom:10px;"></div>
+
+    <div id="reasonText" style="margin-bottom:20px;"></div>
+
     <div class="modal-buttons">
-      <button id="newGameBtn" class="btn btn-primary" data-i18n="modal_new">Nytt spill</button>
-      <button id="rematchBtn" class="btn btn-secondary" data-i18n="modal_rematch">Omkamp</button>
+      <button id="newGameBtn" class="btn btn-primary">Nytt spill</button>
+      <button id="rematchBtn" class="btn btn-secondary">Omkamp</button>
     </div>
   </div>
-</div>
+
+
 
  <script>
 
@@ -953,9 +979,37 @@ function setLanguage(lang) {
     pLoad(savedIdx);
   }
 }
+const ICONS = {
+  trophy: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+    <defs>
+      <linearGradient id="goldGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFF3B0"/>
+        <stop offset="45%" stop-color="#E5B84B"/>
+        <stop offset="100%" stop-color="#9E7316"/>
+      </linearGradient>
+    </defs>
+    <path d="M18 16H11C9.5 16 8 17.5 8 19.5C8 25.5 12.5 30 18.5 30H20" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M46 16H53C54.5 16 56 17.5 56 19.5C56 25.5 51.5 30 45.5 30H44" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M18 11H46V24C46 32.5 39.7 39 32 39C24.3 39 18 32.5 18 24V11Z" fill="url(#goldGrad)" stroke="#FFF3B0" stroke-width="1.2"/>
+    <path d="M29 39H35V48H29V39Z" fill="url(#goldGrad)"/>
+    <path d="M21 48H43L45 53H19L21 48Z" fill="url(#goldGrad)" stroke="#FFF3B0" stroke-width="1"/>
+    <rect x="16" y="53" width="32" height="4" rx="1.5" fill="#7A560B"/>
+  </svg>`,
+  draw: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+    <defs>
+      <linearGradient id="silverGrad" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#F8FAFC"/>
+        <stop offset="50%" stop-color="#94A3B8"/>
+        <stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+    </defs>
+    <circle cx="32" cy="32" r="24" stroke="url(#silverGrad)" stroke-width="3" fill="rgba(148, 163, 184, 0.1)"/>
+    <path d="M22 27H42M22 37H42" stroke="url(#silverGrad)" stroke-width="4" stroke-linecap="round"/>
+  </svg>`
+};
 
 
-const NS = "xmlns='http://www.w" + "3.org/2000/svg'";
+const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
   const PIECE_IMAGES = {
     wK: `data:image/svg+xml;utf8,<svg ${NS} viewBox='0 0 45 45'><g fill='%23fff' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M22.5 11.63V6M20 8h5'/><path d='M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5'/><path d='M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z'/><path d='M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0' fill='none'/></g></svg>`,
@@ -1782,12 +1836,13 @@ updateClocks();
     legalMoves = [];
     const loser = modeEl.value === "ai" ? t("white") : (state.turn === "w" ? t("white") : t("black"));
     const winner = loser === t("white") ? t("black") : t("white");
-    statusEl.textContent = t("resigned_status", { loser, winner });
-    render();
+       statusEl.textContent = t("resigned_status", { loser, winner });
     visVinnerMelding(t("winner_modal", { winner }), t("resigned_reason", { loser }));
+    render();
   });
 
-  document.getElementById("soundToggle").addEventListener("click", (e) => {
+  document.getElementById("soundToggle")
+.addEventListener("click", (e) => {
     soundOn = !soundOn;
     e.target.textContent = soundOn ? t("btn_sound_on") : t("btn_sound_off");
   });
@@ -1810,17 +1865,19 @@ updateClocks();
   const modalIcon = document.getElementById("modalIcon");
 
   function visVinnerMelding(tittel, arsak) {
-    winnerText.textContent = tittel;
-    reasonText.textContent = arsak;
-    modalIcon.textContent = (tittel.includes("Remis") || tittel.includes("Draw")) ? "🫱🏻‍🫲🏿" : "🏆";
-    winModal.style.display = "flex";
-  }
+  winnerText.textContent = tittel;
+  reasonText.textContent = arsak;
+  const erRemis = tittel.includes("Remis") || tittel.includes("Draw");
+  modalIcon.innerHTML = erRemis ? ICONS.draw : ICONS.trophy;
+  winModal.style.display = "flex";
+}
 
+initGame();
   document.getElementById("closeModal").addEventListener("click", () => { winModal.style.display = "none"; });
   document.getElementById("newGameBtn").addEventListener("click", () => { winModal.style.display = "none"; initGame(); });
   document.getElementById("rematchBtn").addEventListener("click", () => { winModal.style.display = "none"; initGame(); });
 
-  initGame();
+  
 
 /* --- FANEBYTTE & PUZZLES --- */
 function showTab(tab) {
