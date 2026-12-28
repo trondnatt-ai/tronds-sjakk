@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="no">
 <head>
 <meta charset="UTF-8" />
@@ -820,8 +821,8 @@ body, button, select, input, .modal-content {
     <div id="reasonText" style="margin-bottom:20px;"></div>
 
     <div class="modal-buttons">
-      <button id="newGameBtn" class="btn btn-primary">Nytt spill</button>
-      <button id="rematchBtn" class="btn btn-secondary">Omkamp</button>
+  <button id="newGameBtn" class="btn btn-primary" data-i18n="modal_new">Nytt spill</button>
+<button id="rematchBtn" class="btn btn-secondary" data-i18n="modal_rematch">Omkamp</button>
     </div>
   </div>
 
@@ -851,8 +852,8 @@ const I18N = {
     stalemate: "Patt! Remis",
     draw_title: "Remis!",
     by_stalemate: "Ved patt",
-    draw_rep: "Remis (3x gjentakelse)!",
-    by_rep: "3x trekkgjentakelse",
+    draw_rep: "Remis (Trekkgjentakelse)!",
+    by_rep: "Trekkgjentakelse",
     resigned_status: "{loser} ga opp! {winner} vinner.",
     resigned_reason: "{loser} ga opp",
     winner_modal: "{winner} vinner!",
@@ -995,17 +996,40 @@ const ICONS = {
     <path d="M21 48H43L45 53H19L21 48Z" fill="url(#goldGrad)" stroke="#FFF3B0" stroke-width="1"/>
     <rect x="16" y="53" width="32" height="4" rx="1.5" fill="#7A560B"/>
   </svg>`,
-  draw: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
-    <defs>
-      <linearGradient id="silverGrad" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#F8FAFC"/>
-        <stop offset="50%" stop-color="#94A3B8"/>
-        <stop offset="100%" stop-color="#475569"/>
-      </linearGradient>
-    </defs>
-    <circle cx="32" cy="32" r="24" stroke="url(#silverGrad)" stroke-width="3" fill="rgba(148, 163, 184, 0.1)"/>
-    <path d="M22 27H42M22 37H42" stroke="url(#silverGrad)" stroke-width="4" stroke-linecap="round"/>
-  </svg>`
+draw: `<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="drawGold" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF3B0"/>
+      <stop offset="45%" stop-color="#E5B84B"/>
+      <stop offset="100%" stop-color="#B8862B"/>
+    </linearGradient>
+
+    <radialGradient id="drawGreen">
+      <stop offset="0%" stop-color="#06452D"/>
+      <stop offset="100%" stop-color="#012719"/>
+    </radialGradient>
+
+    <filter id="drawGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <circle cx="50" cy="50" r="39"
+    stroke="#E5B84B" stroke-width="7"
+    opacity="0.35" filter="url(#drawGlow)"/>
+
+  <circle cx="50" cy="50" r="37"
+    fill="url(#drawGreen)"
+    stroke="url(#drawGold)" stroke-width="4.5"/>
+
+  <path d="M34 43H66"
+    stroke="url(#drawGold)"
+    stroke-width="6" stroke-linecap="round"/>
+
+  <path d="M34 57H66"
+    stroke="url(#drawGold)"
+    stroke-width="6" stroke-linecap="round"/>
+</svg>`
 };
 
 
