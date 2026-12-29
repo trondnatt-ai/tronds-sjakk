@@ -799,9 +799,14 @@ html {
   </div>
 </main>
 
-<footer data-i18n="footer_text">
-  &copy; 2026 Tronds Sjakk. Laget for sjakkglade spillere.
+<footer>
+  <p data-i18n="footer_text">&copy; 2026 Tronds Sjakk. Laget for sjakkglade spillere.</p>
+  <p id="lichessCredit" style="text-align: center; font-size: 12px; opacity: 0.7; margin-top: 8px;">
+  <span data-i18n="lichess_credit">Sjakkoppgaver hentet fra</span> <a href="https://lichess.org" target="_blank" style="color: inherit;">Lichess Open Database</a> (CC0).
+</p>
+
 </footer>
+
 <div id="winModal" class="modal-overlay">
   <div class="modal-content">
     <button id="closeModal" class="close-btn">×</button>
@@ -891,6 +896,7 @@ const I18N = {
     btn_next: "Neste oppgave ➔",
     solved_label: "Løste oppgaver:",
     footer_text: "© 2026 Tronds Sjakk. Laget for sjakkglade spillere.",
+    lichess_credit: "Sjakkoppgaver hentet fra",
     modal_new: "Nytt spill",
     modal_rematch: "Omkamp",
     p_solved: "🎉 Riktig! Oppgaven er løst.",
@@ -949,6 +955,8 @@ const I18N = {
     btn_next: "Next puzzle ➔",
     solved_label: "Solved puzzles:",
     footer_text: "© 2026 Trond's Chess. Made for chess lovers.",
+    lichess_credit: "Chess puzzles from",
+
     modal_new: "New game",
     modal_rematch: "Rematch",
     p_solved: "🎉 Correct! Puzzle solved.",
@@ -1921,205 +1929,361 @@ function showTab(tab) {
 }
 
 const PUZZLES = [
-  // === MIDDELS ===
   {
-    level: "middels",
-    title: { no: "Oppgave 1: Dronningoffer", en: "Puzzle 1: Queen sacrifice" },
-    theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer dronningen og setter matt i 2 trekk!", en: "White sacrifices the queen and mates in 2!" },
-    fen: "5rk1/5ppp/8/8/8/2Q5/5PPP/2R3K1 w - - 0 1",
-    solution: ["c3c8", "f8c8", "c1c8"]
-  },
-  {
-    level: "middels",
-    title: { no: "Oppgave 2: Anastasia-matt", en: "Puzzle 2: Anastasia's mate" },
-    theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer dronningen og setter Anastasia-matt!", en: "White sacrifices the queen for Anastasia's mate!" },
-    fen: "6k1/4Nppp/7Q/8/8/4R3/5PPP/6K1 w - - 0 1",
-    solution: ["h6h7", "g8h7", "e3h3"]
-  },
-  {
-    level: "middels",
-    title: { no: "Oppgave 3: Boden-matt", en: "Puzzle 3: Boden's mate" },
-    theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer dronningen og setter matt med løperne!", en: "White sacrifices the queen and mates with the bishops!" },
-    fen: "1rkr4/pp1p4/2n5/4B3/8/2QB4/PPP5/2K5 w - - 0 1",
-    solution: ["c3c6", "b7c6", "d3a6"]
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 1: ",
+      "en": "Puzzle 1: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "r1k4r/1p1nQ1p1/p4p2/1N3P1p/3P4/2P5/q5PP/4R2K w - - 3 25",
+    "solution": [
+      "e7e8",
+      "h8e8",
+      "e1e8"
+    ]
   },
   {
-    level: "middels",
-    title: { no: "Oppgave 4: Operamatt", en: "Puzzle 4: Opera mate" },
-    theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer dronningen for en klassisk tårnmatt!", en: "White sacrifices the queen for a classic rook mate!" },
-    fen: "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w - - 0 1",
-    solution: ["b3b8", "d7b8", "d1d8"]
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 2: ",
+      "en": "Puzzle 2: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "8/1pQR1pkp/5p2/P7/8/7P/r1q2PP1/6K1 b - - 3 35",
+    "solution": [
+      "c2f2",
+      "g1h2",
+      "f2g2"
+    ]
   },
   {
-    
-    level: "middels",
-    title: { no: "Oppgave 5: Dronningoffer på f7", en: "Puzzle 5: Queen sacrifice on f7" },
-    theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer dronningen på f7 og setter matt i 2!", en: "White sacrifices the queen on f7 and mates in 2!" },
-    fen: "3r2k1/5ppp/8/8/8/1Q6/B4PPP/3R2K1 w - - 0 1",
-    solution: ["b3f7", "g8h8", "d1d8"]
-  },
-
-    {
-    level: "middels",
-    title: { no: "Oppgave 6: Spiddet dronning", en: "Puzzle 6: Queen skewer" },
-    theme: { no: "Vinn dronningen", en: "Win the queen" },
-    prompt: { no: "Hvit spidder kongen og vinner dronningen!", en: "White skewers the king and wins the queen!" },
-    fen: "4k2q/8/8/8/8/8/8/R5K1 w - - 0 1",
-    solution: ["a1a8", "e8f7", "a8h8"]
-  },
-
-                     {
-    level: "middels",
-    title: { no: "Oppgave 7: Tårnoffer i hjørnet", en: "Puzzle 7: Corner rook sacrifice" },
-    theme: { no: "Matt i 2", en: "Mate in 2" },
-    prompt: { no: "Hvit ofrer tårnet og setter matt i 2 trekk!", en: "White sacrifices the rook and mates in 2!" },
-    fen: "5rk1/5pp1/4p3/6N1/8/3Q4/q4PP1/6KR w - - 0 1",
-    solution: ["h1h8", "g8h8", "d3h7"]
-  },
-
-               {
-    level: "middels",
-    title: { no: "Oppgave 8: Mellomtrekk på f7", en: "Puzzle 8: Decoy on f7" },
-    theme: { no: "Vinn dronningen", en: "Win the queen" },
-    prompt: { no: "Hvit lokker kongen inn i en dødelig avdekkersjakk!", en: "White lures the king into a deadly discovered check!" },
-    fen: "3r1k2/4Rp2/7q/8/8/1B6/5PPP/6K1 w - - 0 1",
-    solution: ["e7f7", "f8g8", "f7f6", "g8h8", "f6h6"]
-  },
-
-
-
-
-
-
-
-  // === VANSKELIG ===
-  {
-    level: "vanskelig",
-    title: { no: "Oppgave 1: Philidors kvelermatt", en: "Puzzle 1: Philidor's smothered mate" },
-    theme: { no: "Matt i 4", en: "Mate in 4" },
-    prompt: { no: "Full sekvens! Ofr dronningen og sett kvelermatt i 4 trekk!", en: "Full sequence! Sacrifice the queen and deliver smothered mate in 4!" },
-    fen: "r5rk/6pp/8/4N3/8/1Q6/5PPP/6K1 w - - 0 1",
-    solution: ["e5f7", "h8g8", "f7h6", "g8h8", "b3g8", "a8g8", "h6f7"]
-  },
-          {
-    level: "vanskelig",
-    title: { no: "Oppgave 2: Løperofferet (Greek Gift)", en: "Puzzle 2: Greek gift sacrifice" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Klassisk angrep! Ofr løperen på h7 og sett matt i 3!", en: "Classic attack! Sacrifice the bishop on h7 and mate in 3!" },
-    fen: "r1bq2k1/ppp3pp/p1n5/4p3/3P1P2/1BNB1N2/PPP3PP/R2Q1RK1 w - - 0 1",
-    solution: ["d3h7", "g8h7", "f3g5", "h7h8", "d1h5"]
-  },
-
-
-
-
-       {
-  level: "vanskelig",
-  title: {
-    no: "Oppgave 3: Det ultimate dronningofferet",
-    en: "Puzzle 3: The Ultimate Queen Sacrifice"
-  },
-  theme: {
-    no: "Matt i 3",
-    en: "Mate in 3"
-  },
-  prompt: {
-    no: "Hvit trekker først. Finn den geniale kombinasjonen som tvinger svart til å ta dronningen før springeren setter kvelermatt!",
-    en: "White to move. Find the brilliant combination that forces Black to capture the queen before the knight delivers smothered mate!"
-  },
-  fen: "5rk1/5Npp/4Q3/8/8/8/6PP/6K1 w - - 0 1",
-  solution: [
-    "f7h6",
-    "g8h8",
-    "e6g8",
-    "f8g8",
-    "h6f7"
-  ]
-},
-
-
-
-
- {
-  level: "vanskelig",
-  title: {
-    no: "Oppgave 4: Det skjulte dobbelt-offeret",
-    en: "Puzzle 4: The Hidden Double Sacrifice"
-  },
-  theme: {
-    no: "Matt i 3",
-    en: "Mate in 3"
-  },
-  prompt: {
-    no: "Hvit trekker først. Svart har flere forsvarere, og stillingen virker komplisert. Finn den presise kombinasjonen som ofrer begge tårnene og avslutter med sjakkmatt!",
-    en: "White to move. Black has multiple defenders and the position looks complicated. Find the precise combination that sacrifices both rooks and ends in checkmate!"
-  },
-  fen: "1rr2k2/p4ppp/n3p2b/8/3R3Q/2N5/1B4PP/3R2K1 w - - 0 1",
-  solution: [
-    "d4d8",
-    "c8d8",
-    "d1d8",
-    "b8d8",
-    "h4d8"
-  ]
-},
-  {
-  level: "vanskelig",
-  title: {
-    no: "Oppgave 5: Damianos dødelige tårnoffer",
-    en: "Puzzle 5: Damiano's Deadly Rook Sacrifice"
-  },
-  theme: {
-    no: "Matt i 3",
-    en: "Mate in 3"
-  },
-  prompt: {
-    no: "Hvit trekker først. Svart har flere aktive brikker, men kongen har en skjult svakhet. Finn tårnofferet som åpner veien for en dødelig dronningkombinasjon!",
-    en: "White to move. Black has several active pieces, but the king has a hidden weakness. Find the rook sacrifice that opens the way for a deadly queen combination!"
-  },
-  fen: "5rk1/pp3pp1/2n1p1P1/b7/2B5/1N6/P4P2/3Q2KR w - - 0 1",
-  solution: [
-    "h1h8",
-    "g8h8",
-    "d1h5",
-    "h8g8",
-    "h5h7"
-  ]
-},
-
-  {
-    level: "vanskelig",
-    title: { no: "Oppgave 6: Avledningsmanøver", en: "Puzzle 6: Deflection tactic" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Overbelast svarts forsvar og tving frem matt i 3 trekk!", en: "Overload Black's defense and force mate in 3!" },
-    fen: "3r1rk1/5ppp/8/8/8/2Q5/5PPP/2RR2K1 w - - 0 1",
-    solution: ["c3c8", "f8c8", "c1c8", "d8e8", "c8e8"]
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 3: ",
+      "en": "Puzzle 3: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "6k1/r3pp2/3p4/2nR3p/1pP3p1/8/qQ2PPB1/6K1 w - - 1 28",
+    "solution": [
+      "d5g5",
+      "g8f8",
+      "b2h8"
+    ]
   },
   {
-    level: "vanskelig",
-    title: { no: "Oppgave 7: Dronningjakt på f7", en: "Puzzle 7: Queen hunt on f7" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Lokk kongen ut i åpent lende og sett matt i 3!", en: "Lure the king into the open and mate in 3!" },
-    fen: "5rk1/pp3ppp/8/8/2B5/5Q2/PP3PPP/R5K1 w - - 0 1",
-    solution: ["c4f7", "f8f7", "f3f7", "g8h8", "f7f8"]
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 4: ",
+      "en": "Puzzle 4: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "4r2k/5pqp/p2p1P2/1p3N2/2p3Rp/P6P/1P4PK/5r2 w - - 7 39",
+    "solution": [
+      "f6g7",
+      "h8g8",
+      "f5h6"
+    ]
   },
   {
-    level: "vanskelig",
-    title: { no: "Oppgave 8: Kryssild på kongefløyen", en: "Puzzle 8: Kingside crossfire" },
-    theme: { no: "Matt i 3", en: "Mate in 3" },
-    prompt: { no: "Kombiner springer, løper og dronning for matt i 3!", en: "Combine knight, bishop, and queen for mate in 3!" },
-    fen: "5rk1/5p1p/8/6N1/2B5/7Q/1B3PPP/6K1 w - - 0 1",
-    solution: ["c4f7", "f8f7", "h3c8", "f7f8", "c8e6"]
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 5: ",
+      "en": "Puzzle 5: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "6k1/3r2p1/1pB1N1b1/p7/PbP5/2Nr4/1P6/2K1RR2 b - - 3 32",
+    "solution": [
+      "d3c3",
+      "b2c3",
+      "b4a3"
+    ]
+  },
+  {
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 6: ",
+      "en": "Puzzle 6: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "8/5p1k/p2q2rp/1pb2B1Q/2b2P1R/2P1r1P1/P1K4P/R7 w - - 4 34",
+    "solution": [
+      "h5h6",
+      "h7g8",
+      "h6h8"
+    ]
+  },
+  {
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 7: ",
+      "en": "Puzzle 7: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "5rk1/pR5p/2p5/6p1/6Pq/7P/PPr5/3R1Q1K w - - 0 33",
+    "solution": [
+      "f1f8",
+      "g8f8",
+      "d1d8"
+    ]
+  },
+  {
+    "level": "middels",
+    "title": {
+      "no": "Oppgave 8: ",
+      "en": "Puzzle 8: "
+    },
+    "theme": {
+      "no": "Matt i 2",
+      "en": "Mate in 2"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "3r3k/1p4R1/p1nr3P/8/4p3/2P1PpQ1/q1PB4/2K3R1 w - - 0 31",
+    "solution": [
+      "g7h7",
+      "h8h7",
+      "g3g7"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 1: ",
+      "en": "Puzzle 1: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "7k/4p1b1/6pp/P1qPPn2/6P1/3R1P2/1Br4P/R2Q3K b - - 1 39",
+    "solution": [
+      "c2h2",
+      "h1h2",
+      "c5f2",
+      "h2h3",
+      "f2g3"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 2: ",
+      "en": "Puzzle 2: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "6k1/7p/p3r1p1/3R4/5b2/BP3NnP/P3r1P1/1R4K1 b - - 19 38",
+    "solution": [
+      "e2g2",
+      "g1g2",
+      "e6e2",
+      "g2g1",
+      "f4e3"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 3: ",
+      "en": "Puzzle 3: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "6k1/p2n4/1p3p1B/2p1b2R/4K2P/3B2r1/PPP3r1/8 w - - 9 27",
+    "solution": [
+      "d3c4",
+      "g8h7",
+      "h6f8",
+      "h7g6",
+      "h5h6"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 4: ",
+      "en": "Puzzle 4: "
+    },
+    "theme": {
+      "no": "Matt i 4",
+      "en": "Mate in 4"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "6k1/1Q3pp1/p6p/8/P7/bPn2N2/2r2RPP/6K1 b - - 0 29",
+    "solution": [
+      "c2c1",
+      "f3e1",
+      "c1e1",
+      "f2f1",
+      "a3c5",
+      "g1h1",
+      "e1f1"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 5: ",
+      "en": "Puzzle 5: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "r5k1/1bp4p/p2bpr1q/Np3pp1/1P1P1P2/PB1Q2P1/1B3P1P/2R2RK1 b - - 1 23",
+    "solution": [
+      "h6h2",
+      "g1h2",
+      "f6h6",
+      "h2g1",
+      "h6h1"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 6: ",
+      "en": "Puzzle 6: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "8/p3p1k1/1n1p3q/3P1Qp1/8/6Pr/PP6/3R1RK1 b - - 2 34",
+    "solution": [
+      "h3g3",
+      "g1f2",
+      "h6h2",
+      "f2e1",
+      "g3e3"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 7: ",
+      "en": "Puzzle 7: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Svart trekker først.",
+      "en": "Black to move."
+    },
+    "fen": "2k1r3/8/p1p5/5pp1/2pr2P1/6K1/PPR2PP1/7R b - - 0 26",
+    "solution": [
+      "f5f4",
+      "g3h2",
+      "e8h8",
+      "h2g1",
+      "d4d1"
+    ]
+  },
+  {
+    "level": "vanskelig",
+    "title": {
+      "no": "Oppgave 8: ",
+      "en": "Puzzle 8: "
+    },
+    "theme": {
+      "no": "Matt i 3",
+      "en": "Mate in 3"
+    },
+    "prompt": {
+      "no": "Hvit trekker først.",
+      "en": "White to move."
+    },
+    "fen": "r6r/8/6p1/p2P3b/Pp2PQn1/7k/1qPK4/5R2 w - - 3 39",
+    "solution": [
+      "f1h1",
+      "h3g2",
+      "f4f1",
+      "g2g3",
+      "h1h3"
+    ]
   }
 ];
-
-
-
 let pLevel = "lett", pFiltered = [], pIdx = 0, pStep = 0, pGrid = [], pTurn = "w", pSel = null, pHint = null, pLast = null, pSolved = new Set();
 
 function pParseFEN(fen) {
@@ -2250,6 +2414,8 @@ if ('serviceWorker' in navigator) {
 
 
 </script>
+
 </body>
 </html>
+
 
