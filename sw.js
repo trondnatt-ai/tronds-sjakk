@@ -1,16 +1,9 @@
-const CACHE_NAME = 'tronds-sjakk-v3';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.png',
-  './dronning.jpg',
-  './konge.jpg'
-const CACHE_NAME = 'tronds-sjakk-v2';
+const CACHE_NAME = 'tronds-sjakk-v4';
 
 const FILES = [
   './',
   './index.html',
+  './puzzles.js',
   './manifest.json',
   './icon.png',
   './dronning.jpg',
