@@ -197,22 +197,37 @@
     line-height: 1.6;
   }
 
-  main {
+    main {
     flex: 1;
     display: flex;
     flex-direction: column; 
     align-items: center;
-    padding: 20px;
-    gap: 36px;
+    padding: 40px 20px 20px; /* Endret fra 20px til 40px på toppen */
+    gap: 40px;
   }
+
 
     .info-section { max-width: 940px; width: 100%; background: rgba(11, 17, 32, 0.85); border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 18px; padding: 28px; line-height: 1.6; }
 
 .info-section h3 { margin-top: 0; } footer { text-align: center; padding: 20px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid rgba(220, 38, 38, 0.28); background: linear-gradient(90deg, #1f060b, #0d0305); }
 
 
-  .app { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: center; width: 100%; max-width: 1000px;
- background: rgba(22, 32, 50, 0.85); border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 18px; padding: 28px; box-shadow: 0 25px 60px rgba(4, 9, 20, 0.65); } .board-wrap { width: min(88vw, 572px, 76dvh);
+ /* Gjør at panelene får nøyaktig samme høyde som brettkolonnen */
+.app { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 28px; 
+  align-items: stretch; /* Endret fra center til stretch */
+  justify-content: center; 
+  width: 100%; 
+  max-width: 1000px;
+  background: rgba(22, 32, 50, 0.85); 
+  border: 1px solid rgba(148, 163, 184, 0.15); 
+  border-radius: 18px; 
+  padding: 28px; 
+  box-shadow: 0 25px 60px rgba(4, 9, 20, 0.65); 
+}
+ .board-wrap { width: min(88vw, 572px, 76dvh);
 
  aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 12px solid #162638; outline: 2px solid #28364d; border-radius: 10px; overflow: hidden; user-select: none; touch-action: manipulation; box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.7), 0 16px 36px rgba(4, 9, 20, 0.7); }
 
@@ -297,7 +312,19 @@
     top: 2px;
   }
 
- .panel { width: 100%; max-width: 310px; background: #000000; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); }
+ .panel { 
+  width: 310px; 
+  max-width: 310px; 
+  flex-shrink: 0;
+  background: #000000; 
+  border: 1px solid rgba(255, 255, 255, 0.14); 
+  border-radius: 10px; 
+  padding: 18px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 14px; 
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55); 
+}
 
 
   h1 {
@@ -617,8 +644,9 @@ button.hint-btn:hover {
   padding: 12px; 
   display: flex; 
   justify-content: space-between; 
-  font-size: 0.9rem; 
+  font-size: 0.9rem;
 }
+
 
 /* Klassisk, kongelig stil over hele siden */
 body, button, select, input, .modal-content {
@@ -636,12 +664,16 @@ body, button, select, input, .modal-content {
 .panel h1 { font-size: 1.25rem; }
 .info-section h3 { font-size: 1.3rem; }
 
-/* Mindre overskrift og bunntekst på mobil */
 @media (max-width: 980px) {
   .hero h2 {
     font-size: 1rem;
     letter-spacing: 0.5px;
     margin: 4px 0 0;
+  }
+  .panel {
+    width: 100%;
+    max-width: calc(100% - 8px);
+    padding: 14px;
   }
   footer {
     font-size: 0.72rem;
@@ -649,6 +681,7 @@ body, button, select, input, .modal-content {
     padding: 12px 8px;
   }
 }
+
 
 @media (max-width: 600px) {
   .board-wrap { width: 100%; }
@@ -685,11 +718,7 @@ html {
 
 
 <main id="spill" class="tab-section active">
-  <section class="hero">
-    <h2 data-i18n="hero_title">Velkommen til å spille</h2>
-    <p data-i18n="hero_desc">Spill mot en innebygd sjakkmotor med justerbar vanskelighetsgrad, eller utfordre en venn på samme skjerm.</p>
-  </section>
-
+  
   <div class="game-wrapper">
     <div class="side-piece">
       <img src="dronning.jpg" alt="Sjakkdronning">
@@ -768,24 +797,22 @@ html {
 </main>
 
 <main id="puzzles" class="tab-section">
-  <section class="hero">
-    <h2 data-i18n="puzzles_title">Sjakknøtter &amp; Taktikk</h2>
-    <p data-i18n="puzzles_desc">Finn det beste trekket i stillingen. Klarer du å sette matt eller vinne avgjørende materiell?</p>
-  </section>
+  
 
   <div class="game-wrapper">
     <div class="side-piece">
       <img src="dronning.jpg" alt="Sjakkdronning">
     </div>
 
-    <div class="app">
-      <div id="puzzleBoard" class="board-wrap" aria-label="Puzzle-brett"></div>
+        <div class="app">
+        <div id="puzzleBoard" class="board-wrap" aria-label="Puzzle-brett"></div>
 
       <aside class="panel">
         <div class="badge-row">
           <h1 id="puzzleTitle">Oppgave 1</h1>
           <span id="puzzleTheme" class="badge">Matt i 1</span>
         </div>
+
 
         <div id="puzzleStatus" class="status">Hvit trekker og setter matt i 1!</div>
 
