@@ -937,11 +937,13 @@ html {
 
     <div id="reasonText" style="margin-bottom:20px;"></div>
 
-    <div class="modal-buttons">
-  <button id="newGameBtn" class="btn btn-primary" data-i18n="modal_new">Nytt spill</button>
-<button id="rematchBtn" class="btn btn-secondary" data-i18n="modal_rematch">Omkamp</button>
+        <div class="modal-buttons">
+      <button id="newGameBtn" class="btn btn-primary" data-i18n="modal_new">Nytt spill</button>
+      <button id="rematchBtn" class="btn btn-secondary" data-i18n="modal_rematch">Omkamp</button>
     </div>
   </div>
+</div>
+
 
 
 
@@ -2027,9 +2029,15 @@ initGame();
 function showTab(tab) {
   document.getElementById("spill").classList.toggle("active", tab === "spill");
   document.getElementById("puzzles").classList.toggle("active", tab === "puzzles");
+  const onlineEl = document.getElementById("online");
+  if (onlineEl) onlineEl.classList.toggle("active", tab === "online");
+
   document.getElementById("nav-spill").style.color = tab === "spill" ? "#93c85c" : "#ffffff";
   document.getElementById("nav-puzzles").style.color = tab === "puzzles" ? "#93c85c" : "#ffffff";
+  const navOnline = document.getElementById("nav-online");
+  if (navOnline) navOnline.style.color = tab === "online" ? "#93c85c" : "#f6d365";
 }
+
 
 </script>
 <script src="puzzles.js"></script>
