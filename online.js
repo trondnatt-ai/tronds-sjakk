@@ -1,5 +1,6 @@
-const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
+const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } = await import(`${FB}/firebase-auth.js`);
 
+const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
 
 const { initializeApp } = await import(`${FB}/firebase-app.js`);
 const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(`${FB}/firebase-auth.js`);
@@ -239,10 +240,57 @@ document.getElementById("onClaimTimeoutBtn").onclick = async () => {
 
 onAuthStateChanged(auth, (user) => {
   currentUser = user;
-  document.getElementById("onLoginBtn").style.display = user ? "none" : "block";
+  document.getElementById("onLoginBtn").onclick = () => {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  signInWithPopup(auth, provider);
+};
+
+document.getElementById("onEmailLoginBtn").onclick = async () => {
+  const email = document.getElementById("onEmailInput").value.trim();
+  const pass = document.getElementById("onPassInput").value;
+  if (!email || !pass) return alert("Skriv inn både e-post og passord.");
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    alert("Innlogging feilet: " + e.message);
+  }
+};
+
+document.getElementById("onEmailRegBtn").onclick = async () => {
+  const nick = document.getElementById("onNickInput").value.trim();
+  const email = document.getElementById("onEmailInput").value.trim();
+  const pass = document.getElementById("onPassInput").value;
+  if (!email || pass.length < 6) return alert("Skriv inn e-post og et passord på minst 6 tegn.");
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const displayName = nick || email.split("@")[0];
+    await updateProfile(cred.user, { displayName });
+    document.getElementById("onUserName").textContent = displayName;
+  } catch (e) {
+    alert("Registrering feilet: " + e.message);
+  }
+};
+
+document.getElementById("onLogoutBtn").onclick = () => signOut(auth);
+document.getElementById("onCreateBtn").onclick = async () => {
+  try { await apiCreateGame(); } catch (e) { alert(e.message); }
+};
+document.getElementById("onResignBtn").onclick = async () => {
+  if (!activeGame || !confirm("Er du sikker på at du vil gi opp / avbryte partiet?")) return;
+  try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
+};
+document.getElementById("onClaimTimeoutBtn").onclick = async () => {
+  if (!activeGame) return;
+  try { await apiClaimTimeout({ gameId: activeGame.id }); } catch (e) { alert(e.message); }
+};
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  document.getElementById("onLoginArea").style.display = user ? "none" : "flex";
   document.getElementById("onUserRow").style.display = user ? "flex" : "none";
   if (user) {
-    document.getElementById("onUserName").textContent = user.displayName || user.email;
+    document.getElementById("onUserName").textContent = user.displayName || user.email.split("@")[0];
     startListeners(user.uid);
   } else {
     activeGame = null;
