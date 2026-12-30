@@ -634,11 +634,6 @@ body, button, select, input, .modal-content {
 .info-section h3 { font-size: 1.3rem; }
 
 @media (max-width: 980px) {
-  .hero h2 {
-    font-size: 1rem;
-    letter-spacing: 0.5px;
-    margin: 4px 0 0;
-  }
   .panel {
     width: 100%;
     max-width: calc(100% - 8px);
@@ -651,16 +646,37 @@ body, button, select, input, .modal-content {
   }
 }
 
-
 @media (max-width: 600px) {
-  header { padding: 8px 8px; gap: 4px; }
-  .logo { font-size: 0.9rem; gap: 4px; }
-  .logo svg { width: 18px; height: 18px; }
-  nav { gap: 8px; }
-  nav a { font-size: 0.8rem; }
-  .lang-switch { gap: 3px; }
-  .lang-switch button { padding: 2px 5px; font-size: 0.7rem; }
-  main { padding: 20px 0 12px; gap: 12px; }
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .logo {
+    font-size: 1.15rem;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  nav a {
+    font-size: 0.9rem;
+  }
+  .lang-switch {
+    margin-left: auto;
+    gap: 4px;
+  }
+  .lang-switch button {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+  main {
+    padding: 16px 0 12px;
+    gap: 12px;
+  }
   .board-wrap { width: 100%; }
   .board-bar { width: calc(100% - 8px); }
 }
