@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tronds-sjakk-v4';
+const CACHE_NAME = 'tronds-sjakk-v5';
 
 const FILES = [
   './',
@@ -15,7 +15,6 @@ self.addEventListener('install', event => {
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(FILES))
   );
-
   self.skipWaiting();
 });
 
@@ -35,7 +34,14 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
-    caches.match(event.request)
-      .then(cached => cached || fetch(event.request))
+    fetch(event.request)
+      .then(networkResponse => {
+        const responseClone = networkResponse.clone();
+        caches.open(CACHE_NAME).then(cache => {
+          cache.put(event.request, responseClone);
+        });
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
