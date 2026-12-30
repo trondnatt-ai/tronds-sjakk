@@ -700,6 +700,8 @@ html {
     <nav>
     <a href="#" id="nav-spill" class="active" onclick="showTab('spill'); return false;" data-i18n="nav_play">Spill</a>
     <a href="#" id="nav-puzzles" onclick="showTab('puzzles'); return false;" data-i18n="nav_puzzles">Puzzles</a>
+    <a href="#" id="nav-online" onclick="showTab('online'); return false;" style="color: #f6d365; font-weight: 700;">🌐 Online</a>
+
     <a href="#om" onclick="showTab('spill');" data-i18n="nav_about">Om spillet</a>
     
     <!-- Språkvelger -->
@@ -843,6 +845,62 @@ html {
     </div>
   </div>
 </main>
+
+<main id="online" class="tab-section">
+  <div class="game-wrapper">
+    <div class="side-piece"><img src="dronning.jpg" alt="Sjakkdronning"></div>
+    <div class="app">
+      <div class="board-column">
+        <div class="board-bar">
+          <div id="on-top-name" class="captured-row" style="font-weight:700;">Motstander</div>
+          <div id="on-top-clock" class="clock-box">
+            <span class="clock-label" id="on-top-color">Svart</span>
+            <span id="on-top-time" class="clock-time">12:00:00</span>
+          </div>
+        </div>
+        <div id="onlineBoard" class="board-wrap" aria-label="Online Sjakkbrett"></div>
+        <div class="board-bar">
+          <div id="on-bot-name" class="captured-row" style="font-weight:700;">Deg</div>
+          <div id="on-bot-clock" class="clock-box">
+            <span class="clock-label" id="on-bot-color">Hvit</span>
+            <span id="on-bot-time" class="clock-time">12:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="badge-row">
+          <h1>Online (12t + 15m)</h1>
+          <span class="badge" style="color:#f6d365;">Sikker server</span>
+        </div>
+
+        <div id="onAuthBox" style="display:flex; flex-direction:column; gap:8px;">
+          <button id="onLoginBtn" class="primary">Logg inn med Google</button>
+          <div id="onUserRow" style="display:none; justify-content:space-between; align-items:center; font-size:0.85rem;">
+            <span id="onUserName" style="font-weight:700;"></span>
+            <button id="onLogoutBtn" style="padding:4px 8px; font-size:0.8rem;">Logg ut</button>
+          </div>
+        </div>
+
+        <div id="onStatus" class="status">Logg inn for å se åpen lobby</div>
+
+        <div id="onLobbyBox" style="display:none; flex-direction:column; gap:10px;">
+          <button id="onCreateBtn" class="primary">+ Opprett parti i lobby (12t + 15m)</button>
+          <div style="font-size:0.85rem; opacity:0.85; margin-top:4px;">Åpne utfordringer i lobbyen:</div>
+          <div id="onLobbyList" class="history" style="height:190px; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div id="onGameControls" style="display:none; flex-direction:column; gap:8px;">
+          <button id="onResignBtn" style="background:#450b0d !important; border-color:#701618 !important; font-weight:700;">Gi opp / Avbryt</button>
+          <button id="onClaimTimeoutBtn" style="display:none; background:#0c2b16 !important; border-color:#184d29 !important; font-weight:700;">Krev seier på tid</button>
+          <div id="onMovesHistory" class="history" style="height:150px;"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="side-piece"><img src="konge.jpg" alt="Sjakkonge"></div>
+  </div>
+</main>
+
 
 <footer>
   <p data-i18n="footer_text">&copy; 2026 Tronds Sjakk. Laget for sjakkglade spillere.</p>
@@ -2114,6 +2172,7 @@ if ('serviceWorker' in navigator) {
 
 
 </script>
+<script type="module" src="./online.js"></script>
 
 </body>
 </html>

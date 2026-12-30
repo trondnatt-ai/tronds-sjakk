@@ -1,0 +1,254 @@
+const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
+
+
+const { initializeApp } = await import(`${FB}/firebase-app.js`);
+const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(`${FB}/firebase-auth.js`);
+const { getFirestore, collection, query, where, onSnapshot } = await import(`${FB}/firebase-firestore.js`);
+const { getFunctions, httpsCallable } = await import(`${FB}/firebase-functions.js`);
+const { Chess } = await import("https://" + "esm.sh/chess.js@1.1.0");
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBe5vupMtPSBjFCI1sBOhtPWb-NOdDFiSo",
+    authDomain: "tronds-sjakk" + ".firebaseapp.com",
+
+  projectId: "tronds-sjakk",
+  storageBucket: "tronds-sjakk.firebasestorage.app",
+  messagingSenderId: "973998505471",
+  appId: "1:973998505471:web:f5ecd76778d4f0fd43bbca"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const functions = getFunctions(app, "europe-west1");
+
+const apiCreateGame = httpsCallable(functions, "createGame");
+const apiJoinGame = httpsCallable(functions, "joinGame");
+const apiMakeMove = httpsCallable(functions, "makeMove");
+const apiResignGame = httpsCallable(functions, "resignGame");
+const apiClaimTimeout = httpsCallable(functions, "claimTimeout");
+
+let currentUser = null;
+let activeGame = null;
+let selectedSq = null;
+let legalTargets = [];
+let unsubLobby = null;
+let unsubActive = null;
+
+const boardEl = document.getElementById("onlineBoard");
+const statusEl = document.getElementById("onStatus");
+const lobbyBox = document.getElementById("onLobbyBox");
+const lobbyList = document.getElementById("onLobbyList");
+const gameControls = document.getElementById("onGameControls");
+
+function fmtMs(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
+
+function renderOnlineBoard() {
+  boardEl.innerHTML = "";
+  const chess = new Chess(activeGame ? activeGame.fen : undefined);
+  const board = chess.board();
+  const myColor = activeGame && currentUser && activeGame.blackUid === currentUser.uid ? "b" : "w";
+  const isFlipped = myColor === "b";
+
+  for (let i = 0; i < 64; i++) {
+    const r = isFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+    const c = isFlipped ? 7 - (i % 8) : (i % 8);
+    const sqName = "abcdefgh"[c] + (8 - r);
+    const isLight = (r + c) % 2 === 0;
+
+    const sq = document.createElement("div");
+    sq.className = "square " + (isLight ? "light" : "dark");
+    if (selectedSq === sqName) sq.classList.add("selected");
+    if (legalTargets.includes(sqName)) {
+      sq.classList.add("legal");
+      if (board[r][c]) sq.classList.add("capture");
+    }
+
+    const piece = board[r][c];
+    if (piece) {
+      const key = piece.color + piece.type.toUpperCase();
+      const img = document.createElement("img");
+      img.src = PIECE_IMAGES[key];
+      img.style.width = "82%";
+      img.style.height = "82%";
+      img.style.pointerEvents = "none";
+      sq.appendChild(img);
+    }
+
+    sq.onclick = () => onSquareClick(sqName, chess, myColor);
+    boardEl.appendChild(sq);
+  }
+}
+
+async function onSquareClick(sqName, chess, myColor) {
+  if (!activeGame || activeGame.status !== "active" || !currentUser) return;
+  if (activeGame.turn !== myColor) return;
+
+  if (selectedSq && legalTargets.includes(sqName)) {
+    const from = selectedSq;
+    selectedSq = null;
+    legalTargets = [];
+    renderOnlineBoard();
+    statusEl.textContent = "Sender trekk til server...";
+    try {
+      await apiMakeMove({ gameId: activeGame.id, from, to: sqName, promotion: "q" });
+    } catch (err) {
+      statusEl.textContent = "Feil: " + err.message;
+    }
+    return;
+  }
+
+  const piece = chess.get(sqName);
+  if (piece && piece.color === myColor) {
+    selectedSq = sqName;
+    legalTargets = chess.moves({ square: sqName, verbose: true }).map(m => m.to);
+  } else {
+    selectedSq = null;
+    legalTargets = [];
+  }
+  renderOnlineBoard();
+}
+
+function updateClocks() {
+  if (!activeGame) return;
+  const myColor = currentUser && activeGame.blackUid === currentUser.uid ? "b" : "w";
+  const now = Date.now();
+  const lastMs = activeGame.lastMoveAt ? activeGame.lastMoveAt.toMillis() : now;
+  const elapsed = activeGame.status === "active" ? Math.max(0, now - lastMs) : 0;
+
+  const wMs = activeGame.turn === "w" ? activeGame.whiteTimeMs - elapsed : activeGame.whiteTimeMs;
+  const bMs = activeGame.turn === "b" ? activeGame.blackTimeMs - elapsed : activeGame.blackTimeMs;
+
+  const topIsWhite = myColor === "b";
+  document.getElementById("on-top-name").textContent = topIsWhite ? (activeGame.whiteName || "Venter...") : (activeGame.blackName || "Venter på motstander...");
+  document.getElementById("on-bot-name").textContent = topIsWhite ? (activeGame.blackName || "Deg") : (activeGame.whiteName || "Deg");
+  document.getElementById("on-top-color").textContent = topIsWhite ? "Hvit" : "Svart";
+  document.getElementById("on-bot-color").textContent = topIsWhite ? "Svart" : "Hvit";
+  document.getElementById("on-top-time").textContent = fmtMs(topIsWhite ? wMs : bMs);
+  document.getElementById("on-bot-time").textContent = fmtMs(topIsWhite ? bMs : wMs);
+
+  const oppOutOfTime = (myColor === "w" && bMs <= 0) || (myColor === "b" && wMs <= 0);
+  document.getElementById("onClaimTimeoutBtn").style.display = (activeGame.status === "active" && oppOutOfTime) ? "block" : "none";
+}
+
+setInterval(updateClocks, 1000);
+
+function startListeners(uid) {
+  if (unsubLobby) unsubLobby();
+  if (unsubActive) unsubActive();
+
+  const qLobby = query(collection(db, "games"), where("status", "==", "waiting"));
+  unsubLobby = onSnapshot(qLobby, (snap) => {
+    lobbyList.innerHTML = "";
+    let myWaiting = null;
+    snap.forEach(doc => {
+      const g = { id: doc.id, ...doc.data() };
+      if (g.whiteUid === uid) {
+        myWaiting = g;
+      } else {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:rgba(255,255,255,0.06); border-radius:6px;";
+        row.innerHTML = `<span><strong>${g.whiteName}</strong> (12t+15m)</span>`;
+        const btn = document.createElement("button");
+        btn.textContent = "Spill";
+        btn.className = "primary";
+        btn.style.cssText = "flex:0 0 auto; padding:4px 12px;";
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try { await apiJoinGame({ gameId: g.id }); } catch (e) { alert(e.message); btn.disabled = false; }
+        };
+        row.appendChild(btn);
+        lobbyList.appendChild(row);
+      }
+    });
+
+    if (lobbyList.innerHTML === "") {
+      lobbyList.innerHTML = "<div style='opacity:0.6;'>Ingen ledige utfordringer akkurat nå. Opprett et parti!</div>";
+    }
+
+    if (myWaiting && (!activeGame || activeGame.status !== "active")) {
+      activeGame = myWaiting;
+      syncUI();
+    }
+  });
+
+  const qActive = query(collection(db, "games"), where("status", "==", "active"));
+  unsubActive = onSnapshot(qActive, (snap) => {
+    let found = null;
+    snap.forEach(doc => {
+      const g = { id: doc.id, ...doc.data() };
+      if (g.whiteUid === uid || g.blackUid === uid) found = g;
+    });
+    if (found) {
+      activeGame = found;
+    } else if (activeGame && activeGame.status === "active") {
+      activeGame = null;
+    }
+    syncUI();
+  });
+}
+
+function syncUI() {
+  if (!currentUser) {
+    lobbyBox.style.display = "none";
+    gameControls.style.display = "none";
+    statusEl.textContent = "Logg inn for å spille online";
+    renderOnlineBoard();
+    return;
+  }
+
+  if (activeGame && (activeGame.status === "waiting" || activeGame.status === "active")) {
+    lobbyBox.style.display = "none";
+    gameControls.style.display = "flex";
+    const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+    if (activeGame.status === "waiting") {
+      statusEl.textContent = "Venter på at en motstander blir med...";
+    } else {
+      statusEl.textContent = activeGame.turn === myColor ? "Din tur!" : "Venter på motstanderens trekk...";
+    }
+    document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
+  } else {
+    activeGame = null;
+    lobbyBox.style.display = "flex";
+    gameControls.style.display = "none";
+    statusEl.textContent = "Velg et parti i lobbyen eller opprett et nytt";
+  }
+  updateClocks();
+  renderOnlineBoard();
+}
+
+document.getElementById("onLoginBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
+document.getElementById("onLogoutBtn").onclick = () => signOut(auth);
+document.getElementById("onCreateBtn").onclick = async () => {
+  try { await apiCreateGame(); } catch (e) { alert(e.message); }
+};
+document.getElementById("onResignBtn").onclick = async () => {
+  if (!activeGame || !confirm("Er du sikker på at du vil gi opp / avbryte partiet?")) return;
+  try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
+};
+document.getElementById("onClaimTimeoutBtn").onclick = async () => {
+  if (!activeGame) return;
+  try { await apiClaimTimeout({ gameId: activeGame.id }); } catch (e) { alert(e.message); }
+};
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  document.getElementById("onLoginBtn").style.display = user ? "none" : "block";
+  document.getElementById("onUserRow").style.display = user ? "flex" : "none";
+  if (user) {
+    document.getElementById("onUserName").textContent = user.displayName || user.email;
+    startListeners(user.uid);
+  } else {
+    activeGame = null;
+    syncUI();
+  }
+});
+
+renderOnlineBoard();
+
