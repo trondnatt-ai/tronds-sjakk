@@ -32,6 +32,7 @@ let selectedSq = null;
 let legalTargets = [];
 let unsubLobby = null;
 let unsubActive = null;
+let unsubFinished = null;
 
 const boardEl = document.getElementById("onlineBoard");
 const statusEl = document.getElementById("onStatus");
@@ -116,6 +117,26 @@ function playOnlineMoveSound() {
 }
 
 function playOnlineCheckSound() {
+  if (typeof soundOn !== "undefined" && !soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + idx * 0.09;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.35, start);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.1);
+    });
+  } catch (e) {}
+}
+
+function playOnlineEndSound(isDraw) {
   if (typeof soundOn !== "undefined" && !soundOn) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -321,6 +342,7 @@ setInterval(updateClocks, 1000);
 function startListeners(uid) {
   if (unsubLobby) unsubLobby();
   if (unsubActive) unsubActive();
+   if (unsubFinished) unsubFinished();
 
   const qLobby = query(collection(db, "games"), where("status", "==", "waiting"));
   unsubLobby = onSnapshot(qLobby, (snap) => {
