@@ -303,6 +303,16 @@ function startListeners(uid) {
 
 
 function syncUI() {
+
+    const isEn = typeof currentLang !== "undefined" && currentLang === "en";
+  document.getElementById("onLoginBtn").textContent = isEn ? "Log in with Google" : "Logg inn med Google";
+  document.getElementById("onEmailLoginBtn").textContent = isEn ? "Log in" : "Logg inn";
+  document.getElementById("onEmailRegBtn").textContent = isEn ? "New user" : "Ny bruker";
+  document.getElementById("onForgotPassBtn").textContent = isEn ? "Forgot password?" : "Glemt passord?";
+  document.getElementById("onEmailInput").placeholder = isEn ? "Email (e.g. Hotmail/Gmail)" : "E-post (f.eks. Hotmail/Gmail)";
+  document.getElementById("onPassInput").placeholder = isEn ? "Password (min 6 chars)" : "Passord (minst 6 tegn)";
+  document.getElementById("onNickInput").placeholder = isEn ? "Nickname (new user only)" : "Kallenavn (kun ved ny bruker)";
+
   document.getElementById("onResignBtn").textContent = tOn("resignBtn");
   document.getElementById("onLogoutBtn").textContent = tOn("logout");
   document.getElementById("onCreateBtn").textContent = tOn("createBtn");
