@@ -933,11 +933,23 @@ html {
           <div id="onLobbyList" class="history" style="height:190px; display:flex; flex-direction:column; gap:8px;"></div>
         </div>
 
-        <div id="onGameControls" style="display:none; flex-direction:column; gap:8px;">
-          <button id="onResignBtn" style="background:#450b0d !important; border-color:#701618 !important; font-weight:700;">Gi opp / Avbryt</button>
+               <div id="onGameControls" style="display:none; flex-direction:column; gap:8px;">
+          <div id="onDrawOfferBox" style="display:none; flex-direction:column; gap:6px; padding:10px; background:rgba(229,184,75,0.14); border:1px solid #e5b84b; border-radius:8px; text-align:center;">
+            <div id="onDrawOfferText" style="font-size:0.88rem; font-weight:700; color:#f6d365;">Motstander tilbyr remis</div>
+            <div style="display:flex; gap:8px;">
+              <button id="onAcceptDrawBtn" class="primary" style="flex:1; padding:6px;">Godta</button>
+              <button id="onDeclineDrawBtn" style="flex:1; padding:6px; background:#450b0d !important; border-color:#701618 !important;">Avslå</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button id="onOfferDrawBtn" style="flex:1; font-weight:700;">🤝 Tilby remis</button>
+            <button id="onResignBtn" style="flex:1; background:#450b0d !important; border-color:#701618 !important; font-weight:700;">Gi opp</button>
+          </div>
           <button id="onClaimTimeoutBtn" style="display:none; background:#0c2b16 !important; border-color:#184d29 !important; font-weight:700;">Krev seier på tid</button>
           <div id="onMovesHistory" class="history" style="height:150px;"></div>
         </div>
+
       </aside>
     </div>
     <div class="side-piece"><img src="konge.jpg" alt="Sjakkonge"></div>

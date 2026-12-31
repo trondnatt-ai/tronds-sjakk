@@ -25,6 +25,7 @@ const apiJoinGame = httpsCallable(functions, "joinGame");
 const apiMakeMove = httpsCallable(functions, "makeMove");
 const apiResignGame = httpsCallable(functions, "resignGame");
 const apiClaimTimeout = httpsCallable(functions, "claimTimeout");
+const apiHandleDraw = httpsCallable(functions, "handleDraw");
 
 let currentUser = null;
 let activeGame = null;
@@ -67,7 +68,13 @@ const ON_TXT = {
     Live: "Live",
     logout: "Logg ut",
     openChallenges: "Åpne utfordringer i lobbyen:",
-    createBtn: "Opprett parti i lobby 12t + 15m"
+    createBtn: "Opprett parti i lobby 12t + 15m",
+    offerDraw: "= Tilby remis",
+    drawOffered: "Remis tilbudt...",
+    oppOfferedDraw: "Motstander tilbyr remis",
+    accept: "Godta",
+    decline: "Avslå",
+    offerDrawConfirm: "Vil du tilby remis til motstanderen?"
   },
   en: {
     yourTurn: "Your turn!",
@@ -94,7 +101,13 @@ const ON_TXT = {
     secureServer: "Secure server",
     logout: "Log out",
     openChallenges: "Open challenges in the lobby:",
-    createBtn: "Create game in lobby 12h + 15m"
+    createBtn: "Create game in lobby 12h + 15m",
+    offerDraw: "= Offer draw",
+    drawOffered: "Draw offered...",
+    oppOfferedDraw: "Opponent offers a draw",
+    accept: "Accept",
+    decline: "Decline",
+    offerDrawConfirm: "Do you want to offer a draw to your opponent?"
   }
 };
 const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
@@ -531,8 +544,8 @@ const secBadge = document.getElementById("onSecBadge");
     } else if (chessState.isCheckmate() || activeGame.result === "checkmate") {
       const iWon = chessState.turn() !== myColor;
       statusEl.textContent = iWon ? `🏆 ${tOn("checkmateWin")}` : `❌ ${tOn("checkmateLoss")}`;
-    } else if (chessState.isDraw() || activeGame.result === "draw") {
-      statusEl.textContent = `🤝 ${tOn("drawGame")}`;
+    } else if (chessState.isDraw() || activeGame.reason === "draw" || activeGame.winner === "draw") {
+      statusEl.textContent = `= ${tOn("drawGame")}`;
     } else if (activeGame.status !== "active") {
       statusEl.textContent = tOn("gameOver");
     } else {
@@ -541,6 +554,31 @@ const secBadge = document.getElementById("onSecBadge");
     }
 
     document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
+        const offerBtn = document.getElementById("onOfferDrawBtn");
+    const offerBox = document.getElementById("onDrawOfferBox");
+
+    if (activeGame.status === "active") {
+      offerBtn.style.display = "block";
+      if (activeGame.drawOfferBy === myColor) {
+        offerBtn.textContent = tOn("drawOffered");
+        offerBtn.disabled = true;
+        offerBox.style.display = "none";
+      } else if (activeGame.drawOfferBy && activeGame.drawOfferBy !== myColor) {
+        offerBtn.style.display = "none";
+        offerBox.style.display = "flex";
+        document.getElementById("onDrawOfferText").textContent = tOn("oppOfferedDraw");
+        document.getElementById("onAcceptDrawBtn").textContent = tOn("accept");
+        document.getElementById("onDeclineDrawBtn").textContent = tOn("decline");
+      } else {
+        offerBtn.textContent = tOn("offerDraw");
+        offerBtn.disabled = false;
+        offerBox.style.display = "none";
+      }
+    } else {
+      offerBtn.style.display = "none";
+      offerBox.style.display = "none";
+    }
+
   } else {
     activeGame = null;
     lobbyBox.style.display = "flex";
