@@ -315,24 +315,28 @@ function updateClocks() {
   document.getElementById("on-top-color").textContent = topIsWhite ? tOn("white") : tOn("black");
   document.getElementById("on-bot-color").textContent = topIsWhite ? tOn("black") : tOn("white");
 
+    const topClock = document.getElementById("on-top-clock");
+  const botClock = document.getElementById("on-bot-clock");
   const topTimeEl = document.getElementById("on-top-time");
   const botTimeEl = document.getElementById("on-bot-time");
 
   topTimeEl.textContent = fmtMs(topIsWhite ? wMs : bMs);
   botTimeEl.textContent = fmtMs(topIsWhite ? bMs : wMs);
 
+  // Fjern eventuelle fargeklasser fra selve tallene så det ikke blir dobbel boks
   topTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
   botTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
 
-  topTimeEl.classList.add(topIsWhite ? "clock-white" : "clock-black");
-  botTimeEl.classList.add(topIsWhite ? "clock-black" : "clock-white");
+  // Legg farge og aktivt blått lys på hele klokkeboksen i stedet
+  topClock.className = "clock-box " + (topIsWhite ? "clock-white" : "clock-black");
+  botClock.className = "clock-box " + (topIsWhite ? "clock-black" : "clock-white");
 
   if (activeGame.status === "active") {
     const isTopTurn = (topIsWhite && activeGame.turn === "w") || (!topIsWhite && activeGame.turn === "b");
     if (isTopTurn) {
-      topTimeEl.classList.add("clock-active");
+      topClock.classList.add("clock-active");
     } else {
-      botTimeEl.classList.add("clock-active");
+      botClock.classList.add("clock-active");
     }
   }
 
