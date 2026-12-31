@@ -278,6 +278,8 @@ function startListeners(uid) {
     }
   });
 
+  
+
   const qActive = query(collection(db, "games"), where("status", "==", "active"));
   unsubActive = onSnapshot(qActive, (snap) => {
     let found = null;
@@ -312,7 +314,7 @@ function syncUI() {
   document.getElementById("onEmailInput").placeholder = isEn ? "Email (e.g. Hotmail/Gmail)" : "E-post (f.eks. Hotmail/Gmail)";
   document.getElementById("onPassInput").placeholder = isEn ? "Password (min 6 chars)" : "Passord (minst 6 tegn)";
   document.getElementById("onNickInput").placeholder = isEn ? "Nickname (new user only)" : "Kallenavn (kun ved ny bruker)";
-  const secBadge = document.querySelector("#online span[style*='4ade80']");
+const secBadge = document.getElementById("onSecBadge");
   if (secBadge) secBadge.textContent = isEn ? "Secure server" : "Sikker server";
   const orDiv = document.querySelector("#onLoginArea div[style*='opacity:0.65']");
   if (orDiv) orDiv.textContent = isEn ? "— or with email —" : "— eller med e-post —";
