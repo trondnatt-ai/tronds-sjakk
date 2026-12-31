@@ -39,6 +39,7 @@ const statusEl = document.getElementById("onStatus");
 const lobbyBox = document.getElementById("onLobbyBox");
 const lobbyList = document.getElementById("onLobbyList");
 const gameControls = document.getElementById("onGameControls");
+
 const ON_TXT = {
   
   no: {
@@ -65,7 +66,8 @@ const ON_TXT = {
     you: "Deg",
     Live: "Live",
     logout: "Logg ut",
-    createBtn: "+ Opprett parti i lobby (12t + 15m)"
+    openChallenges: "Åpne utfordringer i lobbyen:",
+    createBtn: "Opprett parti i lobby (12t + 15m)"
   },
   en: {
     yourTurn: "Your turn!",
@@ -91,7 +93,8 @@ const ON_TXT = {
     you: "You",
     secureServer: "Secure server",
     logout: "Log out",
-    createBtn: "+ Create game in lobby (12h + 15m)"
+    openChallenges: "Open challenges in the lobby:",
+    createBtn: "Create game in lobby (12h + 15m)"
   }
 };
 const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
@@ -479,6 +482,22 @@ const secBadge = document.getElementById("onSecBadge");
   document.getElementById("onResignBtn").textContent = isFinished ? tOn("backToLobby") : tOn("resignBtn");
   document.getElementById("onLogoutBtn").textContent = tOn("logout");
   document.getElementById("onCreateBtn").textContent = tOn("createBtn");
+  // Oversett overskriften "Online (12t + 15m)" -> "Online (12h + 15m)"
+  const panelTitle = document.querySelector("#online .panel h1");
+  if (panelTitle) {
+    panelTitle.textContent = isEn ? "Online (12h + 15m)" : "Online (12t + 15m)";
+  }
+
+  // Oversett "Åpne utfordringer i lobbyen:"
+  const lobbyHeader = lobbyBox.querySelector("div");
+  if (lobbyHeader) {
+    lobbyHeader.textContent = tOn("openChallenges");
+  }
+
+  // Oppdater "Ingen ledige utfordringer..." umiddelbart ved språkbytte
+  if (lobbyList.children.length === 1 && !lobbyList.querySelector("button")) {
+    lobbyList.innerHTML = `<div style='opacity:0.6;'>${tOn("emptyLobby")}</div>`;
+  }
 
 
   if (!currentUser) {
