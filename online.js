@@ -67,7 +67,7 @@ const ON_TXT = {
     Live: "Live",
     logout: "Logg ut",
     openChallenges: "Åpne utfordringer i lobbyen:",
-    createBtn: "Opprett parti i lobby (12t + 15m)"
+    createBtn: "Opprett parti i lobby 12t + 15m"
   },
   en: {
     yourTurn: "Your turn!",
@@ -94,7 +94,7 @@ const ON_TXT = {
     secureServer: "Secure server",
     logout: "Log out",
     openChallenges: "Open challenges in the lobby:",
-    createBtn: "Create game in lobby (12h + 15m)"
+    createBtn: "Create game in lobby 12h + 15m"
   }
 };
 const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
@@ -482,10 +482,10 @@ const secBadge = document.getElementById("onSecBadge");
   document.getElementById("onResignBtn").textContent = isFinished ? tOn("backToLobby") : tOn("resignBtn");
   document.getElementById("onLogoutBtn").textContent = tOn("logout");
   document.getElementById("onCreateBtn").textContent = tOn("createBtn");
-  // Oversett overskriften "Online (12t + 15m)" -> "Online (12h + 15m)"
+  // Oversett overskriften "Online 2t + 15m" -> "Online 12h + 15m"
   const panelTitle = document.querySelector("#online .panel h1");
   if (panelTitle) {
-    panelTitle.textContent = isEn ? "Online (12h + 15m)" : "Online (12t + 15m)";
+    panelTitle.textContent = isEn ? "Online 12h + 15m" : "Online 12t + 15m";
   }
 
   // Oversett "Åpne utfordringer i lobbyen:"
