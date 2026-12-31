@@ -55,7 +55,7 @@ const ON_TXT = {
     waitingShort: "Venter...",
     waitingOppShort: "Venter på motstander...",
     you: "Deg",
-    secureServer: "Sikker server",
+    secureServer: "Live",
     logout: "Logg ut",
     createBtn: "+ Opprett parti i lobby (12t + 15m)"
   },
@@ -312,10 +312,21 @@ function syncUI() {
   document.getElementById("onEmailInput").placeholder = isEn ? "Email (e.g. Hotmail/Gmail)" : "E-post (f.eks. Hotmail/Gmail)";
   document.getElementById("onPassInput").placeholder = isEn ? "Password (min 6 chars)" : "Passord (minst 6 tegn)";
   document.getElementById("onNickInput").placeholder = isEn ? "Nickname (new user only)" : "Kallenavn (kun ved ny bruker)";
+  const secBadge = document.querySelector("#online span[style*='4ade80']");
+  if (secBadge) secBadge.textContent = isEn ? "Secure server" : "Sikker server";
+  const orDiv = document.querySelector("#onLoginArea div[style*='opacity:0.65']");
+  if (orDiv) orDiv.textContent = isEn ? "— or with email —" : "— eller med e-post —";
+  if (!activeGame) {
+    document.getElementById("on-top-name").textContent = isEn ? "Opponent" : "Motstander";
+    document.getElementById("on-top-color").textContent = isEn ? "Black" : "Svart";
+    document.getElementById("on-bot-name").textContent = isEn ? "You" : "Deg";
+    document.getElementById("on-bot-color").textContent = isEn ? "White" : "Hvit";
+  }
 
   document.getElementById("onResignBtn").textContent = tOn("resignBtn");
   document.getElementById("onLogoutBtn").textContent = tOn("logout");
   document.getElementById("onCreateBtn").textContent = tOn("createBtn");
+
 
   if (!currentUser) {
     lobbyBox.style.display = "none";
