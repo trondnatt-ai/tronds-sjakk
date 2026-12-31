@@ -3,7 +3,7 @@ const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
 
 const { initializeApp } = await import(`${FB}/firebase-app.js`);
 const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } = await import(`${FB}/firebase-auth.js`);
-const { getFirestore, collection, query, where, onSnapshot } = await import(`${FB}/firebase-firestore.js`);
+const { getFirestore, collection, query, where, onSnapshot, doc } = await import(`${FB}/firebase-firestore.js`);
 const { getFunctions, httpsCallable } = await import(`${FB}/firebase-functions.js`);
 const { Chess } = await import("https://" + "esm.sh/chess.js@1.1.0");
 
@@ -39,10 +39,16 @@ const lobbyBox = document.getElementById("onLobbyBox");
 const lobbyList = document.getElementById("onLobbyList");
 const gameControls = document.getElementById("onGameControls");
 const ON_TXT = {
+  
   no: {
     yourTurn: "Din tur!",
     oppTurn: "Venter på motstanderens trekk...",
     waitingOpp: "Venter på at en motstander blir med...",
+    checkWarn: "Sjakk!",
+    checkmateWin: "Sjakkmatt! Du vant!",
+    checkmateLoss: "Sjakkmatt! Du tapte.",
+    drawGame: "Remis! Partiet endte uavgjort.",
+    gameOver: "Partiet er over.",
     loginPrompt: "Logg inn for å spille online",
     lobbyPrompt: "Velg et parti i lobbyen eller opprett et nytt",
     emptyLobby: "Ingen ledige utfordringer akkurat nå. Opprett et parti!",
@@ -51,6 +57,7 @@ const ON_TXT = {
     black: "Svart",
     play: "Spill",
     resignBtn: "Gi opp / Avbryt",
+    backToLobby: "Tilbake til lobby",
     resignConfirm: "Er du sikker på at du vil gi opp / avbryte partiet?",
     waitingShort: "Venter...",
     waitingOppShort: "Venter på motstander...",
@@ -63,6 +70,11 @@ const ON_TXT = {
     yourTurn: "Your turn!",
     oppTurn: "Waiting for opponent's move...",
     waitingOpp: "Waiting for an opponent to join...",
+     checkWarn: "Check!",
+    checkmateWin: "Checkmate! You won!",
+    checkmateLoss: "Checkmate! You lost.",
+    drawGame: "Draw! The game ended in a tie.",
+    gameOver: "Game over.",
     loginPrompt: "Log in to play online",
     lobbyPrompt: "Choose a game in the lobby or create a new one",
     emptyLobby: "No open challenges right now. Create a game!",
@@ -71,6 +83,7 @@ const ON_TXT = {
     black: "Black",
     play: "Play",
     resignBtn: "Resign / Cancel",
+    backToLobby: "Back to lobby",
     resignConfirm: "Are you sure you want to resign / cancel the game?",
     waitingShort: "Waiting...",
     waitingOppShort: "Waiting for opponent...",
@@ -83,6 +96,7 @@ const ON_TXT = {
 const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
 
 let lastMoveCount = 0;
+
 function playOnlineMoveSound() {
   if (typeof soundOn !== "undefined" && !soundOn) return;
   try {
@@ -101,6 +115,29 @@ function playOnlineMoveSound() {
   } catch (e) {}
 }
 
+function playOnlineCheckSound() {
+  if (typeof soundOn !== "undefined" && !soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // Fanfare ved matt (C5-E5-G5-C6) eller nøytral akkord ved remis
+    const notes = isDraw ? [440, 440] : [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + idx * 0.11;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.35, start);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.14);
+    });
+  } catch (e) {}
+}
+
+
 function fmtMs(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
@@ -115,6 +152,8 @@ function renderOnlineBoard() {
   const board = chess.board();
   const myColor = activeGame && currentUser && activeGame.blackUid === currentUser.uid ? "b" : "w";
   const isFlipped = myColor === "b";
+  const inCheck = chess.inCheck();
+  const turnColor = chess.turn();
 
   // Hent fra- og til-rute fra siste trekk (f.eks. "g4-f3")
   let lastFrom = null;
@@ -133,6 +172,7 @@ function renderOnlineBoard() {
     const c = isFlipped ? 7 - (i % 8) : (i % 8);
     const sqName = "abcdefgh"[c] + (8 - r);
     const isLight = (r + c) % 2 === 0;
+    const piece = board[r][c];
 
     const sq = document.createElement("div");
     sq.className = "square " + (isLight ? "light" : "dark");
@@ -142,13 +182,17 @@ function renderOnlineBoard() {
       sq.classList.add("last-move");
     }
 
+    // Marker konge i sjakk
+    if (inCheck && piece && piece.type === "k" && piece.color === turnColor) {
+      sq.classList.add("check");
+    }
+
     if (selectedSq === sqName) sq.classList.add("selected");
     if (legalTargets.includes(sqName)) {
       sq.classList.add("legal");
-      if (board[r][c]) sq.classList.add("capture");
+      if (piece) sq.classList.add("capture");
     }
 
-    const piece = board[r][c];
     if (piece) {
       const key = piece.color + piece.type.toUpperCase();
       const img = document.createElement("img");
@@ -163,6 +207,7 @@ function renderOnlineBoard() {
     boardEl.appendChild(sq);
   }
 }
+
 
 async function onSquareClick(sqName, chess, myColor) {
   if (!activeGame || activeGame.status !== "active" || !currentUser) return;
@@ -309,33 +354,70 @@ function startListeners(uid) {
 
     if (myWaiting && (!activeGame || activeGame.status !== "active")) {
       activeGame = myWaiting;
-      syncUI();
+      
+      
+      
+    syncUI();
     }
   });
 
   
 
-  const qActive = query(collection(db, "games"), where("status", "==", "active"));
+    const qActive = query(collection(db, "games"), where("status", "==", "active"));
   unsubActive = onSnapshot(qActive, (snap) => {
     let found = null;
-    snap.forEach(doc => {
-      const g = { id: doc.id, ...doc.data() };
+    snap.forEach(docSnap => {
+      const g = { id: docSnap.id, ...docSnap.data() };
       if (g.whiteUid === uid || g.blackUid === uid) found = g;
     });
-        if (found) {
+
+    if (found) {
       const newCount = (found.moves || []).length;
       if (activeGame && activeGame.id === found.id && newCount > lastMoveCount) {
-        playOnlineMoveSound();
+        const chessObj = new Chess(found.fen);
+        if (chessObj.isCheckmate()) {
+          playOnlineEndSound(false);
+        } else if (chessObj.isDraw()) {
+          playOnlineEndSound(true);
+        } else if (chessObj.inCheck()) {
+          playOnlineCheckSound();
+        } else {
+          playOnlineMoveSound();
+        }
       }
       lastMoveCount = newCount;
       activeGame = found;
+
+      // Lytt direkte på dette partiet slik at vi fanger sluttstillingen når det avsluttes
+      if (unsubFinished) unsubFinished();
+      unsubFinished = onSnapshot(doc(db, "games", found.id), (gameDoc) => {
+        if (!gameDoc.exists()) return;
+        const updated = { id: gameDoc.id, ...gameDoc.data() };
+        if (updated.status !== "active" && updated.status !== "waiting") {
+          const finalChess = new Chess(updated.fen);
+          if (activeGame && activeGame.status === "active") {
+            playOnlineEndSound(finalChess.isDraw());
+          }
+          activeGame = updated;
+          lastMoveCount = 0;
+          syncUI();
+        }
+      });
     } else if (activeGame && activeGame.status === "active") {
-      activeGame = null;
-      lastMoveCount = 0;
+      // Vent kort på at unsubFinished oppdaterer sluttstillingen; fall tilbake til null hvis slettet
+      setTimeout(() => {
+        if (activeGame && activeGame.status === "active") {
+          activeGame = null;
+          lastMoveCount = 0;
+          syncUI();
+        }
+      }, 600);
     }
     syncUI();
-
   });
+
+
+  
 }
 
 
@@ -360,7 +442,8 @@ const secBadge = document.getElementById("onSecBadge");
     document.getElementById("on-bot-color").textContent = isEn ? "White" : "Hvit";
   }
 
-  document.getElementById("onResignBtn").textContent = tOn("resignBtn");
+  const isFinished = activeGame && activeGame.status !== "waiting" && activeGame.status !== "active";
+  document.getElementById("onResignBtn").textContent = isFinished ? tOn("backToLobby") : tOn("resignBtn");
   document.getElementById("onLogoutBtn").textContent = tOn("logout");
   document.getElementById("onCreateBtn").textContent = tOn("createBtn");
 
@@ -373,15 +456,26 @@ const secBadge = document.getElementById("onSecBadge");
     return;
   }
 
-  if (activeGame && (activeGame.status === "waiting" || activeGame.status === "active")) {
+    if (activeGame) {
     lobbyBox.style.display = "none";
     gameControls.style.display = "flex";
     const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+    const chessState = new Chess(activeGame.fen);
+
     if (activeGame.status === "waiting") {
       statusEl.textContent = tOn("waitingOpp");
+    } else if (chessState.isCheckmate() || activeGame.result === "checkmate") {
+      const iWon = chessState.turn() !== myColor;
+      statusEl.textContent = iWon ? `🏆 ${tOn("checkmateWin")}` : `❌ ${tOn("checkmateLoss")}`;
+    } else if (chessState.isDraw() || activeGame.result === "draw") {
+      statusEl.textContent = `🤝 ${tOn("drawGame")}`;
+    } else if (activeGame.status !== "active") {
+      statusEl.textContent = tOn("gameOver");
     } else {
-      statusEl.textContent = activeGame.turn === myColor ? tOn("yourTurn") : tOn("oppTurn");
+      const baseText = activeGame.turn === myColor ? tOn("yourTurn") : tOn("oppTurn");
+      statusEl.textContent = chessState.inCheck() ? `⚠️ ${tOn("checkWarn")} — ${baseText}` : baseText;
     }
+
     document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
   } else {
     activeGame = null;
@@ -389,6 +483,7 @@ const secBadge = document.getElementById("onSecBadge");
     gameControls.style.display = "none";
     statusEl.textContent = tOn("lobbyPrompt");
   }
+
   updateClocks();
   renderOnlineBoard();
 }
@@ -446,9 +541,17 @@ document.getElementById("onCreateBtn").onclick = async () => {
 };
 
 document.getElementById("onResignBtn").onclick = async () => {
-  if (!activeGame || !confirm(tOn("resignConfirm"))) return;
+  if (!activeGame) return;
+  if (activeGame.status !== "waiting" && activeGame.status !== "active") {
+    activeGame = null;
+    lastMoveCount = 0;
+    syncUI();
+    return;
+  }
+  if (!confirm(tOn("resignConfirm"))) return;
   try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
 };
+
 
 document.getElementById("onClaimTimeoutBtn").onclick = async () => {
   if (!activeGame) return;
