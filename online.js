@@ -55,7 +55,7 @@ const ON_TXT = {
     waitingShort: "Venter...",
     waitingOppShort: "Venter på motstander...",
     you: "Deg",
-    secureServer: "Live",
+    Live: "Live",
     logout: "Logg ut",
     createBtn: "+ Opprett parti i lobby (12t + 15m)"
   },
@@ -315,7 +315,7 @@ function syncUI() {
   document.getElementById("onPassInput").placeholder = isEn ? "Password (min 6 chars)" : "Passord (minst 6 tegn)";
   document.getElementById("onNickInput").placeholder = isEn ? "Nickname (new user only)" : "Kallenavn (kun ved ny bruker)";
 const secBadge = document.getElementById("onSecBadge");
-  if (secBadge) secBadge.textContent = isEn ? "Secure server" : "Sikker server";
+  if (secBadge) secBadge.textContent = isEn ? "Live" : "Live";
   const orDiv = document.querySelector("#onLoginArea div[style*='opacity:0.65']");
   if (orDiv) orDiv.textContent = isEn ? "— or with email —" : "— eller med e-post —";
   if (!activeGame) {
