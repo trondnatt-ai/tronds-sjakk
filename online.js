@@ -141,8 +141,11 @@ function updateClocks() {
   const bMs = activeGame.turn === "b" ? activeGame.blackTimeMs - elapsed : activeGame.blackTimeMs;
 
   const topIsWhite = myColor === "b";
-  document.getElementById("on-top-name").textContent = topIsWhite ? (activeGame.whiteName || "Venter...") : (activeGame.blackName || "Venter på motstander...");
-  document.getElementById("on-bot-name").textContent = topIsWhite ? (activeGame.blackName || "Deg") : (activeGame.whiteName || "Deg");
+   const wName = (activeGame.whiteName || "Venter...").split("@")[0];
+  const bName = (activeGame.blackName || "Venter på motstander...").split("@")[0];
+  document.getElementById("on-top-name").textContent = topIsWhite ? wName : bName;
+  document.getElementById("on-bot-name").textContent = topIsWhite ? bName : wName;
+
   document.getElementById("on-top-color").textContent = topIsWhite ? "Hvit" : "Svart";
   document.getElementById("on-bot-color").textContent = topIsWhite ? "Svart" : "Hvit";
   document.getElementById("on-top-time").textContent = fmtMs(topIsWhite ? wMs : bMs);
@@ -169,7 +172,8 @@ function startListeners(uid) {
       } else {
         const row = document.createElement("div");
         row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:rgba(255,255,255,0.06); border-radius:6px;";
-        row.innerHTML = `<span><strong>${g.whiteName}</strong> (12t+15m)</span>`;
+               row.innerHTML = `<span><strong>${(g.whiteName || "Spiller").split("@")[0]}</strong> (12t+15m)</span>`;
+
         const btn = document.createElement("button");
         btn.textContent = "Spill";
         btn.className = "primary";
@@ -271,6 +275,9 @@ document.getElementById("onEmailRegBtn").onclick = async () => {
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const displayName = nick || email.split("@")[0];
     await updateProfile(cred.user, { displayName });
+        await cred.user.getIdToken(true);
+
+    await cred.user.reload();
     document.getElementById("onUserName").textContent = displayName;
   } catch (e) {
     alert("Registrering feilet: " + e.message);
