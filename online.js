@@ -153,7 +153,8 @@ function updateClocks() {
     let out = "";
     for (const t of ["Q", "R", "B", "N", "P"]) {
       for (let i = 0; i < Math.max(0, start[t] - cur[t]); i++) {
-        out += `<img src="${PIECE_IMAGES[prefix + t]}" alt="">`;
+     out += `<img src='${PIECE_IMAGES[prefix + t]}' alt="">`;
+
       }
     }
     return out;
