@@ -1,7 +1,8 @@
+
 const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
 
 const { initializeApp } = await import(`${FB}/firebase-app.js`);
-const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } = await import(`${FB}/firebase-auth.js`);
+const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } = await import(`${FB}/firebase-auth.js`);
 const { getFirestore, collection, query, where, onSnapshot } = await import(`${FB}/firebase-firestore.js`);
 const { getFunctions, httpsCallable } = await import(`${FB}/firebase-functions.js`);
 const { Chess } = await import("https://" + "esm.sh/chess.js@1.1.0");
@@ -90,8 +91,8 @@ function renderOnlineBoard() {
       const key = piece.color + piece.type.toUpperCase();
       const img = document.createElement("img");
       img.src = PIECE_IMAGES[key];
-      img.style.width = "82%";
-      img.style.height = "82%";
+      img.style.width = "92%";
+      img.style.height = "92%";
       img.style.pointerEvents = "none";
       sq.appendChild(img);
     }
