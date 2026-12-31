@@ -37,6 +37,24 @@ const statusEl = document.getElementById("onStatus");
 const lobbyBox = document.getElementById("onLobbyBox");
 const lobbyList = document.getElementById("onLobbyList");
 const gameControls = document.getElementById("onGameControls");
+let lastMoveCount = 0;
+function playOnlineMoveSound() {
+  if (typeof soundOn !== "undefined" && !soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(190, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(75, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.35, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.08);
+  } catch (e) {}
+}
 
 function fmtMs(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -182,12 +200,19 @@ function startListeners(uid) {
       const g = { id: doc.id, ...doc.data() };
       if (g.whiteUid === uid || g.blackUid === uid) found = g;
     });
-    if (found) {
+        if (found) {
+      const newCount = (found.moves || []).length;
+      if (activeGame && activeGame.id === found.id && newCount > lastMoveCount) {
+        playOnlineMoveSound();
+      }
+      lastMoveCount = newCount;
       activeGame = found;
     } else if (activeGame && activeGame.status === "active") {
       activeGame = null;
+      lastMoveCount = 0;
     }
     syncUI();
+
   });
 }
 
@@ -282,3 +307,4 @@ onAuthStateChanged(auth, (user) => {
 });
 
 renderOnlineBoard();
+
