@@ -457,12 +457,23 @@ const secBadge = document.getElementById("onSecBadge");
   if (secBadge) secBadge.textContent = isEn ? "Live" : "Live";
   const orDiv = document.querySelector("#onLoginArea div[style*='opacity:0.65']");
   if (orDiv) orDiv.textContent = isEn ? "— or with email —" : "— eller med e-post —";
+  
   if (!activeGame) {
+    selectedSq = null;
+    legalTargets = [];
     document.getElementById("on-top-name").textContent = isEn ? "Opponent" : "Motstander";
     document.getElementById("on-top-color").textContent = isEn ? "Black" : "Svart";
     document.getElementById("on-bot-name").textContent = isEn ? "You" : "Deg";
     document.getElementById("on-bot-color").textContent = isEn ? "White" : "Hvit";
+
+    const topTimeEl = document.getElementById("on-top-time");
+    const botTimeEl = document.getElementById("on-bot-time");
+    topTimeEl.textContent = "12:00:00";
+    botTimeEl.textContent = "12:00:00";
+    topTimeEl.classList.remove("clock-active");
+    botTimeEl.classList.remove("clock-active");
   }
+
 
   const isFinished = activeGame && activeGame.status !== "waiting" && activeGame.status !== "active";
   document.getElementById("onResignBtn").textContent = isFinished ? tOn("backToLobby") : tOn("resignBtn");
