@@ -876,19 +876,18 @@ html {
 
         </div>
 
-                <div id="onAuthBox" style="display:flex; flex-direction:column; gap:8px;">
+               <div id="onAuthBox" style="display:flex; flex-direction:column; gap:8px;">
           <div id="onLoginArea" style="display:flex; flex-direction:column; gap:8px;">
             <button id="onLoginBtn" class="primary">Logg inn med Google</button>
             <div style="text-align:center; font-size:0.78rem; opacity:0.65;">— eller med e-post —</div>
-<input id="onNickInput" type="text" autocomplete="off" placeholder="Kallenavn (ved ny bruker)" style="padding:8px 10px; border-radius:7px; background:#141923; color:#fff; border:1px solid rgba(255,255,255,0.22); font-size:0.88rem;">
-            <input id="onEmailInput" type="email" placeholder="E-post (f.eks. Hotmail/Gmail)" style="padding:8px 10px; border-radius:7px; background:#141923; color:#fff; border:1px solid rgba(255,255,255,0.22); font-size:0.88rem;">
-            <input id="onPassInput" type="password" placeholder="Passord (minst 6 tegn)" style="padding:8px 10px; border-radius:7px; background:#141923; color:#fff; border:1px solid rgba(255,255,255,0.22); font-size:0.88rem;">
+            <input id="onEmailInput" name="email" type="email" autocomplete="username" placeholder="E-post (f.eks. Hotmail/Gmail)" style="padding:8px 10px; border-radius:7px; background:#141923; color:#fff; border:1px solid rgba(255,255,255,0.22); font-size:0.88rem;">
+            <input id="onPassInput" name="password" type="password" autocomplete="current-password" placeholder="Passord (minst 6 tegn)" style="padding:8px 10px; border-radius:7px; background:#141923; color:#fff; border:1px solid rgba(255,255,255,0.22); font-size:0.88rem;">
+            <input id="onNickInput" name="nickname" type="text" autocomplete="off" placeholder="Kallenavn (kun ved ny bruker)" style="padding:8px 10px; border-radius:7px; background:#141923; color:#fff; border:1px solid rgba(255,255,255,0.22); font-size:0.88rem;">
             <div style="display:flex; gap:8px;">
               <button id="onEmailLoginBtn" style="flex:1; font-weight:700;">Logg inn</button>
               <button id="onEmailRegBtn" style="flex:1; background:#1e293b; font-weight:700;">Ny bruker</button>
-            </div>            <a href="#" id="onForgotPassBtn" style="font-size:0.78rem; color:#93c5fd; text-align:right; text-decoration:none; margin-top:-2px;">Glemt passord?</a>
-
-
+            </div>
+            <a href="#" id="onForgotPassBtn" style="font-size:0.78rem; color:#93c5fd; text-align:right; text-decoration:none; margin-top:-2px;">Glemt passord?</a>
           </div>
 
           <div id="onUserRow" style="display:none; justify-content:space-between; align-items:center; font-size:0.85rem;">
