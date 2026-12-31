@@ -38,6 +38,50 @@ const statusEl = document.getElementById("onStatus");
 const lobbyBox = document.getElementById("onLobbyBox");
 const lobbyList = document.getElementById("onLobbyList");
 const gameControls = document.getElementById("onGameControls");
+const ON_TXT = {
+  no: {
+    yourTurn: "Din tur!",
+    oppTurn: "Venter på motstanderens trekk...",
+    waitingOpp: "Venter på at en motstander blir med...",
+    loginPrompt: "Logg inn for å spille online",
+    lobbyPrompt: "Velg et parti i lobbyen eller opprett et nytt",
+    emptyLobby: "Ingen ledige utfordringer akkurat nå. Opprett et parti!",
+    sending: "Sender trekk til server...",
+    white: "Hvit",
+    black: "Svart",
+    play: "Spill",
+    resignBtn: "Gi opp / Avbryt",
+    resignConfirm: "Er du sikker på at du vil gi opp / avbryte partiet?",
+    waitingShort: "Venter...",
+    waitingOppShort: "Venter på motstander...",
+    you: "Deg",
+    secureServer: "Sikker server",
+    logout: "Logg ut",
+    createBtn: "+ Opprett parti i lobby (12t + 15m)"
+  },
+  en: {
+    yourTurn: "Your turn!",
+    oppTurn: "Waiting for opponent's move...",
+    waitingOpp: "Waiting for an opponent to join...",
+    loginPrompt: "Log in to play online",
+    lobbyPrompt: "Choose a game in the lobby or create a new one",
+    emptyLobby: "No open challenges right now. Create a game!",
+    sending: "Sending move to server...",
+    white: "White",
+    black: "Black",
+    play: "Play",
+    resignBtn: "Resign / Cancel",
+    resignConfirm: "Are you sure you want to resign / cancel the game?",
+    waitingShort: "Waiting...",
+    waitingOppShort: "Waiting for opponent...",
+    you: "You",
+    secureServer: "Secure server",
+    logout: "Log out",
+    createBtn: "+ Create game in lobby (12h + 15m)"
+  }
+};
+const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
+
 let lastMoveCount = 0;
 function playOnlineMoveSound() {
   if (typeof soundOn !== "undefined" && !soundOn) return;
@@ -111,7 +155,8 @@ async function onSquareClick(sqName, chess, myColor) {
     selectedSq = null;
     legalTargets = [];
     renderOnlineBoard();
-    statusEl.textContent = "Sender trekk til server...";
+    statusEl.textContent = tOn("sending");
+
     try {
       await apiMakeMove({ gameId: activeGame.id, from, to: sqName, promotion: "q" });
     } catch (err) {
@@ -172,17 +217,18 @@ function updateClocks() {
   };
 
   const topIsWhite = myColor === "b";
-  const wName = (activeGame.whiteName || "Venter...").split("@")[0];
-  const bName = (activeGame.blackName || "Venter på motstander...").split("@")[0];
+  const wName = (activeGame.whiteName || tOn("waitingShort")).split("@")[0];
+  const bName = (activeGame.blackName || tOn("waitingOppShort")).split("@")[0];
   const topEl = document.getElementById("on-top-name");
   const botEl = document.getElementById("on-bot-name");
+
   renderCapRow(topEl, topIsWhite ? wName : bName, activeGame.fen, topIsWhite ? "w" : "b");
   renderCapRow(botEl, topIsWhite ? bName : wName, activeGame.fen, topIsWhite ? "b" : "w");
 
   
 
-  document.getElementById("on-top-color").textContent = topIsWhite ? "Hvit" : "Svart";
-  document.getElementById("on-bot-color").textContent = topIsWhite ? "Svart" : "Hvit";
+  document.getElementById("on-top-color").textContent = topIsWhite ? tOn("white") : tOn("black");
+  document.getElementById("on-bot-color").textContent = topIsWhite ? tOn("black") : tOn("white");
   document.getElementById("on-top-time").textContent = fmtMs(topIsWhite ? wMs : bMs);
   document.getElementById("on-bot-time").textContent = fmtMs(topIsWhite ? bMs : wMs);
 
@@ -210,7 +256,7 @@ function startListeners(uid) {
                row.innerHTML = `<span><strong>${(g.whiteName || "Spiller").split("@")[0]}</strong> (12t+15m)</span>`;
 
         const btn = document.createElement("button");
-        btn.textContent = "Spill";
+        btn.textContent = tOn("play");
         btn.className = "primary";
         btn.style.cssText = "flex:0 0 auto; padding:4px 12px;";
         btn.onclick = async () => {
@@ -223,7 +269,7 @@ function startListeners(uid) {
     });
 
     if (lobbyList.innerHTML === "") {
-      lobbyList.innerHTML = "<div style='opacity:0.6;'>Ingen ledige utfordringer akkurat nå. Opprett et parti!</div>";
+      lobbyList.innerHTML = `<div style='opacity:0.6;'>${tOn("emptyLobby")}</div>`;
     }
 
     if (myWaiting && (!activeGame || activeGame.status !== "active")) {
@@ -255,11 +301,16 @@ function startListeners(uid) {
   });
 }
 
+
 function syncUI() {
+  document.getElementById("onResignBtn").textContent = tOn("resignBtn");
+  document.getElementById("onLogoutBtn").textContent = tOn("logout");
+  document.getElementById("onCreateBtn").textContent = tOn("createBtn");
+
   if (!currentUser) {
     lobbyBox.style.display = "none";
     gameControls.style.display = "none";
-    statusEl.textContent = "Logg inn for å spille online";
+    statusEl.textContent = tOn("loginPrompt");
     renderOnlineBoard();
     return;
   }
@@ -269,16 +320,16 @@ function syncUI() {
     gameControls.style.display = "flex";
     const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
     if (activeGame.status === "waiting") {
-      statusEl.textContent = "Venter på at en motstander blir med...";
+      statusEl.textContent = tOn("waitingOpp");
     } else {
-      statusEl.textContent = activeGame.turn === myColor ? "Din tur!" : "Venter på motstanderens trekk...";
+      statusEl.textContent = activeGame.turn === myColor ? tOn("yourTurn") : tOn("oppTurn");
     }
     document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
   } else {
     activeGame = null;
     lobbyBox.style.display = "flex";
     gameControls.style.display = "none";
-    statusEl.textContent = "Velg et parti i lobbyen eller opprett et nytt";
+    statusEl.textContent = tOn("lobbyPrompt");
   }
   updateClocks();
   renderOnlineBoard();
@@ -337,7 +388,7 @@ document.getElementById("onCreateBtn").onclick = async () => {
 };
 
 document.getElementById("onResignBtn").onclick = async () => {
-  if (!activeGame || !confirm("Er du sikker på at du vil gi opp / avbryte partiet?")) return;
+  if (!activeGame || !confirm(tOn("resignConfirm"))) return;
   try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
 };
 
@@ -360,4 +411,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 renderOnlineBoard();
+
+document.querySelectorAll(".lang-switch button").forEach(btn => btn.addEventListener("click", () => setTimeout(syncUI, 50)));
+
 
