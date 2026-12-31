@@ -469,13 +469,21 @@ const secBadge = document.getElementById("onSecBadge");
     document.getElementById("on-bot-name").textContent = isEn ? "You" : "Deg";
     document.getElementById("on-bot-color").textContent = isEn ? "White" : "Hvit";
 
+    const topClock = document.getElementById("on-top-clock");
+    const botClock = document.getElementById("on-bot-clock");
     const topTimeEl = document.getElementById("on-top-time");
     const botTimeEl = document.getElementById("on-bot-time");
+
     topTimeEl.textContent = "12:00:00";
     botTimeEl.textContent = "12:00:00";
-    topTimeEl.classList.remove("clock-active");
-    botTimeEl.classList.remove("clock-active");
+
+    // Sett svart boks øverst og hvit boks nederst (akkurat som i Spill-fanen)
+    topClock.className = "clock-box clock-black";
+    botClock.className = "clock-box clock-white clock-active";
+    topTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
+    botTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
   }
+
 
 
   const isFinished = activeGame && activeGame.status !== "waiting" && activeGame.status !== "active";
