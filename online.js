@@ -116,6 +116,18 @@ function renderOnlineBoard() {
   const myColor = activeGame && currentUser && activeGame.blackUid === currentUser.uid ? "b" : "w";
   const isFlipped = myColor === "b";
 
+  // Hent fra- og til-rute fra siste trekk (f.eks. "g4-f3")
+  let lastFrom = null;
+  let lastTo = null;
+  if (activeGame && Array.isArray(activeGame.moves) && activeGame.moves.length > 0) {
+    const lastMoveStr = activeGame.moves[activeGame.moves.length - 1];
+    const parts = lastMoveStr.split("-");
+    if (parts.length === 2) {
+      lastFrom = parts[0];
+      lastTo = parts[1];
+    }
+  }
+
   for (let i = 0; i < 64; i++) {
     const r = isFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
     const c = isFlipped ? 7 - (i % 8) : (i % 8);
@@ -124,6 +136,12 @@ function renderOnlineBoard() {
 
     const sq = document.createElement("div");
     sq.className = "square " + (isLight ? "light" : "dark");
+
+    // Marker siste trekk
+    if (sqName === lastFrom || sqName === lastTo) {
+      sq.classList.add("last-move");
+    }
+
     if (selectedSq === sqName) sq.classList.add("selected");
     if (legalTargets.includes(sqName)) {
       sq.classList.add("legal");
@@ -216,21 +234,38 @@ function updateClocks() {
     }
   };
 
-  const topIsWhite = myColor === "b";
+    const topIsWhite = myColor === "b";
   const wName = (activeGame.whiteName || tOn("waitingShort")).split("@")[0];
   const bName = (activeGame.blackName || tOn("waitingOppShort")).split("@")[0];
+
   const topEl = document.getElementById("on-top-name");
   const botEl = document.getElementById("on-bot-name");
-
   renderCapRow(topEl, topIsWhite ? wName : bName, activeGame.fen, topIsWhite ? "w" : "b");
   renderCapRow(botEl, topIsWhite ? bName : wName, activeGame.fen, topIsWhite ? "b" : "w");
 
-  
-
   document.getElementById("on-top-color").textContent = topIsWhite ? tOn("white") : tOn("black");
   document.getElementById("on-bot-color").textContent = topIsWhite ? tOn("black") : tOn("white");
-  document.getElementById("on-top-time").textContent = fmtMs(topIsWhite ? wMs : bMs);
-  document.getElementById("on-bot-time").textContent = fmtMs(topIsWhite ? bMs : wMs);
+
+  const topTimeEl = document.getElementById("on-top-time");
+  const botTimeEl = document.getElementById("on-bot-time");
+
+  topTimeEl.textContent = fmtMs(topIsWhite ? wMs : bMs);
+  botTimeEl.textContent = fmtMs(topIsWhite ? bMs : wMs);
+
+  topTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
+  botTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
+
+  topTimeEl.classList.add(topIsWhite ? "clock-white" : "clock-black");
+  botTimeEl.classList.add(topIsWhite ? "clock-black" : "clock-white");
+
+  if (activeGame.status === "active") {
+    const isTopTurn = (topIsWhite && activeGame.turn === "w") || (!topIsWhite && activeGame.turn === "b");
+    if (isTopTurn) {
+      topTimeEl.classList.add("clock-active");
+    } else {
+      botTimeEl.classList.add("clock-active");
+    }
+  }
 
   const oppOutOfTime = (myColor === "w" && bMs <= 0) || (myColor === "b" && wMs <= 0);
   document.getElementById("onClaimTimeoutBtn").style.display = (activeGame.status === "active" && oppOutOfTime) ? "block" : "none";
