@@ -140,11 +140,38 @@ function updateClocks() {
   const wMs = activeGame.turn === "w" ? activeGame.whiteTimeMs - elapsed : activeGame.whiteTimeMs;
   const bMs = activeGame.turn === "b" ? activeGame.blackTimeMs - elapsed : activeGame.blackTimeMs;
 
+    const getCap = (fen, byColor) => {
+    if (!fen) return "";
+    const boardStr = fen.split(" ")[0];
+    const prefix = byColor === "w" ? "b" : "w";
+    const start = { Q: 1, R: 2, B: 2, N: 2, P: 8 };
+    const cur = { Q: 0, R: 0, B: 0, N: 0, P: 0 };
+    for (const ch of boardStr) {
+      if (byColor === "w" && "qrbnp".includes(ch)) cur[ch.toUpperCase()]++;
+      if (byColor === "b" && "QRBNP".includes(ch)) cur[ch]++;
+    }
+    let out = "";
+    for (const t of ["Q", "R", "B", "N", "P"]) {
+      for (let i = 0; i < Math.max(0, start[t] - cur[t]); i++) {
+        out += `<img src="${PIECE_IMAGES[prefix + t]}" alt="">`;
+      }
+    }
+    return out;
+  };
+
   const topIsWhite = myColor === "b";
-   const wName = (activeGame.whiteName || "Venter...").split("@")[0];
-  const bName = (activeGame.blackName || "Venter på motstander...").split("@")[0];
-  document.getElementById("on-top-name").textContent = topIsWhite ? wName : bName;
-  document.getElementById("on-bot-name").textContent = topIsWhite ? bName : wName;
+  const wName = (activeGame.whiteName || "Venter...").split("@")[0].replace(/</g, "&lt;");
+  const bName = (activeGame.blackName || "Venter på motstander...").split("@")[0].replace(/</g, "&lt;");
+  const wHtml = `<span style="margin-right:6px;">${wName}</span>${getCap(activeGame.fen, "w")}`;
+  const bHtml = `<span style="margin-right:6px;">${bName}</span>${getCap(activeGame.fen, "b")}`;
+  const topEl = document.getElementById("on-top-name");
+  const botEl = document.getElementById("on-bot-name");
+  const nextTop = topIsWhite ? wHtml : bHtml;
+  const nextBot = topIsWhite ? bHtml : wHtml;
+  if (topEl.innerHTML !== nextTop) topEl.innerHTML = nextTop;
+  if (botEl.innerHTML !== nextBot) botEl.innerHTML = nextBot;
+
+  
 
   document.getElementById("on-top-color").textContent = topIsWhite ? "Hvit" : "Svart";
   document.getElementById("on-bot-color").textContent = topIsWhite ? "Svart" : "Hvit";
