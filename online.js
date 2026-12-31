@@ -318,6 +318,17 @@ document.getElementById("onEmailRegBtn").onclick = async () => {
     alert("Registrering feilet: " + e.message);
   }
 };
+document.getElementById("onForgotPassBtn").onclick = async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("onEmailInput").value.trim();
+  if (!email) return alert("Skriv inn e-postadressen din i feltet over først, og trykk deretter «Glemt passord?».");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert("E-post for å tilbakestille passord er sendt til " + email + " (sjekk eventuelt søppelpost).");
+  } catch (err) {
+    alert("Kunne ikke sende e-post: " + err.message);
+  }
+};
 
 document.getElementById("onLogoutBtn").onclick = () => signOut(auth);
 
