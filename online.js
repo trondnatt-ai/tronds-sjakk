@@ -1,18 +1,14 @@
-const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } = await import(`${FB}/firebase-auth.js`);
-
 const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
 
 const { initializeApp } = await import(`${FB}/firebase-app.js`);
-const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(`${FB}/firebase-auth.js`);
+const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } = await import(`${FB}/firebase-auth.js`);
 const { getFirestore, collection, query, where, onSnapshot } = await import(`${FB}/firebase-firestore.js`);
 const { getFunctions, httpsCallable } = await import(`${FB}/firebase-functions.js`);
 const { Chess } = await import("https://" + "esm.sh/chess.js@1.1.0");
 
-
 const firebaseConfig = {
   apiKey: "AIzaSyBe5vupMtPSBjFCI1sBOhtPWb-NOdDFiSo",
-    authDomain: "tronds-sjakk" + ".firebaseapp.com",
-
+  authDomain: "tronds-sjakk" + ".firebaseapp.com",
   projectId: "tronds-sjakk",
   storageBucket: "tronds-sjakk.firebasestorage.app",
   messagingSenderId: "973998505471",
@@ -224,23 +220,7 @@ function syncUI() {
   renderOnlineBoard();
 }
 
-document.getElementById("onLoginBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
-document.getElementById("onLogoutBtn").onclick = () => signOut(auth);
-document.getElementById("onCreateBtn").onclick = async () => {
-  try { await apiCreateGame(); } catch (e) { alert(e.message); }
-};
-document.getElementById("onResignBtn").onclick = async () => {
-  if (!activeGame || !confirm("Er du sikker på at du vil gi opp / avbryte partiet?")) return;
-  try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
-};
-document.getElementById("onClaimTimeoutBtn").onclick = async () => {
-  if (!activeGame) return;
-  try { await apiClaimTimeout({ gameId: activeGame.id }); } catch (e) { alert(e.message); }
-};
-
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
-  document.getElementById("onLoginBtn").onclick = () => {
+document.getElementById("onLoginBtn").onclick = () => {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   signInWithPopup(auth, provider);
@@ -273,13 +253,16 @@ document.getElementById("onEmailRegBtn").onclick = async () => {
 };
 
 document.getElementById("onLogoutBtn").onclick = () => signOut(auth);
+
 document.getElementById("onCreateBtn").onclick = async () => {
   try { await apiCreateGame(); } catch (e) { alert(e.message); }
 };
+
 document.getElementById("onResignBtn").onclick = async () => {
   if (!activeGame || !confirm("Er du sikker på at du vil gi opp / avbryte partiet?")) return;
   try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
 };
+
 document.getElementById("onClaimTimeoutBtn").onclick = async () => {
   if (!activeGame) return;
   try { await apiClaimTimeout({ gameId: activeGame.id }); } catch (e) { alert(e.message); }
@@ -299,4 +282,3 @@ onAuthStateChanged(auth, (user) => {
 });
 
 renderOnlineBoard();
-
