@@ -3,7 +3,7 @@ const FB = "https://" + "www.gstatic" + ".com/firebasejs/11.4.0";
 
 const { initializeApp } = await import(`${FB}/firebase-app.js`);
 const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } = await import(`${FB}/firebase-auth.js`);
-const { getFirestore, collection, query, where, onSnapshot, doc } = await import(`${FB}/firebase-firestore.js`);
+const { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } = await import(`${FB}/firebase-firestore.js`);
 const { getFunctions, httpsCallable } = await import(`${FB}/firebase-functions.js`);
 const { Chess } = await import("https://" + "esm.sh/chess.js@1.1.0");
 
@@ -69,7 +69,7 @@ const ON_TXT = {
     logout: "Logg ut",
     openChallenges: "Åpne utfordringer i lobbyen:",
     createBtn: "Opprett parti i lobby 12t + 15m",
-    offerDraw: "= Tilby remis",
+    offerDraw: "Tilby remis",
     drawOffered: "Remis tilbudt...",
     oppOfferedDraw: "Motstander tilbyr remis",
     accept: "Godta",
@@ -102,7 +102,7 @@ const ON_TXT = {
     logout: "Log out",
     openChallenges: "Open challenges in the lobby:",
     createBtn: "Create game in lobby 12h + 15m",
-    offerDraw: "= Offer draw",
+    offerDraw: "Offer draw",
     drawOffered: "Draw offered...",
     oppOfferedDraw: "Opponent offers a draw",
     accept: "Accept",
@@ -257,13 +257,17 @@ async function onSquareClick(sqName, chess, myColor) {
     renderOnlineBoard();
     statusEl.textContent = tOn("sending");
 
-    try {
+        try {
       await apiMakeMove({ gameId: activeGame.id, from, to: sqName, promotion: "q" });
+      if (activeGame.drawOfferBy) {
+        await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: null });
+      }
     } catch (err) {
       statusEl.textContent = "Feil: " + err.message;
     }
     return;
   }
+
 
   const piece = chess.get(sqName);
   if (piece && piece.color === myColor) {
@@ -659,6 +663,40 @@ document.getElementById("onClaimTimeoutBtn").onclick = async () => {
   if (!activeGame) return;
   try { await apiClaimTimeout({ gameId: activeGame.id }); } catch (e) { alert(e.message); }
 };
+document.getElementById("onOfferDrawBtn").onclick = async () => {
+  if (!activeGame || activeGame.status !== "active" || !currentUser) return;
+  if (!confirm(tOn("offerDrawConfirm"))) return;
+  const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+  try {
+    await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: myColor });
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+document.getElementById("onAcceptDrawBtn").onclick = async () => {
+  if (!activeGame) return;
+  try {
+    await updateDoc(doc(db, "games", activeGame.id), {
+      status: "finished",
+      winner: "draw",
+      reason: "draw",
+      drawOfferBy: null
+    });
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+document.getElementById("onDeclineDrawBtn").onclick = async () => {
+  if (!activeGame) return;
+  try {
+    await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: null });
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
 
 onAuthStateChanged(auth, (user) => {
   currentUser = user;
