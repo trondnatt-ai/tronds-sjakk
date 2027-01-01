@@ -718,13 +718,18 @@ html {
   border: 2px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Tydelig, dyp gull- og bronseglød rundt aktiv klokke (synes godt på både hvit og svart klokke) */
-.clock-active {
-  border: 2px solid #b87d14 !important;
-  box-shadow: 0 0 14px 3px rgba(217, 146, 22, 0.9), 0 0 4px 1px #8a5605 !important;
+/* Glødende dyp lilla rundt aktiv klokke og aktiv spiller */
+.clock-active,
+#on-top-name.name-active,
+#on-bot-name.name-active {
+  border: 2px solid #9b51e0 !important;
+  box-shadow: 0 0 14px 3px rgba(155, 81, 224, 0.9), 0 0 4px 1px #6a1b9a !important;
 }
 
-
+/* Skjul Live-boksen */
+#onSecBadge {
+  display: none !important;
+}
 
 #on-top-name,
 #on-bot-name {
