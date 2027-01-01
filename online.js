@@ -549,7 +549,7 @@ const secBadge = document.getElementById("onSecBadge");
       const iWon = chessState.turn() !== myColor;
       statusEl.textContent = iWon ? `🏆 ${tOn("checkmateWin")}` : `❌ ${tOn("checkmateLoss")}`;
     } else if (chessState.isDraw() || activeGame.reason === "draw" || activeGame.winner === "draw") {
-      statusEl.textContent = `= ${tOn("drawGame")}`;
+      statusEl.textContent = tOn("drawGame");
     } else if (activeGame.status !== "active") {
       statusEl.textContent = tOn("gameOver");
     } else {
