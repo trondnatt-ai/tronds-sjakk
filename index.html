@@ -934,6 +934,20 @@ html {
         </div>
 
                <div id="onGameControls" style="display:none; flex-direction:column; gap:8px;">
+
+                <!-- Knapper for å sende emoji (inne i onGameControls) -->
+<div id="onEmojiBar" style="display:flex; gap:6px; justify-content:center; margin-top:6px;">
+  <button class="emoji-btn" data-emoji="👍">👍</button>
+  <button class="emoji-btn" data-emoji="👏">👏</button>
+  <button class="emoji-btn" data-emoji="😂">😂</button>
+  <button class="emoji-btn" data-emoji="😮">😮</button>
+  <button class="emoji-btn" data-emoji="🤔">🤔</button>
+  <button class="emoji-btn" data-emoji="🔥">🔥</button>
+</div>
+
+<!-- Visningsboks for innkommende emoji (plasser inni eller rett over onlineBoard-containeren) -->
+<div id="onEmojiPopup" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%) scale(0.5); font-size:64px; pointer-events:none; opacity:0; transition:all 0.25s ease; z-index:20;"></div>
+
           <div id="onDrawOfferBox" style="display:none; flex-direction:column; gap:6px; padding:10px; background:rgba(229,184,75,0.14); border:1px solid #e5b84b; border-radius:8px; text-align:center;">
             <div id="onDrawOfferText" style="font-size:0.88rem; font-weight:700; color:#f6d365;">Motstander tilbyr remis</div>
             <div style="display:flex; gap:8px;">

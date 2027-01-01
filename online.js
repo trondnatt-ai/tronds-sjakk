@@ -148,6 +148,44 @@ const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang ===
 
 let lastMoveCount = 0;
 
+let lastShownEmojiAt = 0;
+let emojiTimeout = null;
+
+function showFloatingEmoji(emoji) {
+  const popup = document.getElementById("onEmojiPopup");
+  if (!popup || !emoji) return;
+  popup.textContent = emoji;
+  popup.style.opacity = "1";
+  popup.style.transform = "translate(-50%, -50%) scale(1.2)";
+  
+  clearTimeout(emojiTimeout);
+  emojiTimeout = setTimeout(() => {
+    popup.style.opacity = "0";
+    popup.style.transform = "translate(-50%, -50%) scale(0.5)";
+  }, 2000);
+}
+
+// Koble klikk på emoji-knappene til Firestore
+document.querySelectorAll(".emoji-btn").forEach(btn => {
+  btn.onclick = async () => {
+    if (!activeGame || activeGame.status !== "active" || !currentUser) return;
+    const emoji = btn.dataset.emoji;
+    const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+    try {
+      await updateDoc(doc(db, "games", activeGame.id), {
+        lastEmoji: {
+          emoji: emoji,
+          by: myColor,
+          at: Date.now()
+        }
+      });
+    } catch (e) {
+      console.error("Kunne ikke sende emoji:", e);
+    }
+  };
+});
+
+
 function playOnlineMoveSound() {
   if (typeof soundOn !== "undefined" && !soundOn) return;
   try {
@@ -601,6 +639,45 @@ if (activeGame) {
       winnerName = bName;
       loserName = wName;
     }
+
+    let lastShownEmojiAt = 0;
+let emojiTimeout = null;
+
+function showFloatingEmoji(emoji) {
+  const popup = document.getElementById("onEmojiPopup");
+  if (!popup || !emoji) return;
+  popup.textContent = emoji;
+  popup.style.opacity = "1";
+  popup.style.transform = "translate(-50%, -50%) scale(1.2)";
+  
+  clearTimeout(emojiTimeout);
+  emojiTimeout = setTimeout(() => {
+    popup.style.opacity = "0";
+    popup.style.transform = "translate(-50%, -50%) scale(0.5)";
+  }, 2000);
+}
+
+// Koble klikk på emoji-knappene til Firestore
+document.querySelectorAll(".emoji-btn").forEach(btn => {
+  btn.onclick = async () => {
+    if (!activeGame || activeGame.status !== "active" || !currentUser) return;
+    const emoji = btn.dataset.emoji;
+    const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+    try {
+      await updateDoc(doc(db, "games", activeGame.id), {
+        lastEmoji: {
+          emoji: emoji,
+          by: myColor,
+          at: Date.now()
+        }
+      });
+    } catch (e) {
+      console.error("Kunne ikke sende emoji:", e);
+    }
+  };
+});
+
+
     const fillNames = (str) => str.replace("{winner}", winnerName).replace("{loser}", loserName);
     let statusMsg = tOn("gameOver");
     let modalTitle = "";
