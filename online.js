@@ -147,17 +147,20 @@ const ON_TXT = {
 const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
 
 let lastMoveCount = 0;
-
 let lastShownEmojiAt = 0;
 let emojiTimeout = null;
 
 function showFloatingEmoji(emoji) {
-  const popup = document.getElementById("onEmojiPopup");
-  if (!popup || !emoji) return;
+  if (!emoji) return;
+  let popup = document.getElementById("onEmojiPopup");
+  if (!popup) {
+    popup = document.createElement("div");
+    popup.id = "onEmojiPopup";
+    document.body.appendChild(popup);
+  }
+  popup.style.cssText = "position:fixed; top:40%; left:50%; transform:translate(-50%, -50%) scale(1.2); font-size:80px; pointer-events:none; opacity:1; transition:all 0.25s ease; z-index:9999; text-shadow:0 4px 16px rgba(0,0,0,0.8);";
   popup.textContent = emoji;
-  popup.style.opacity = "1";
-  popup.style.transform = "translate(-50%, -50%) scale(1.2)";
-  
+
   clearTimeout(emojiTimeout);
   emojiTimeout = setTimeout(() => {
     popup.style.opacity = "0";
@@ -165,26 +168,23 @@ function showFloatingEmoji(emoji) {
   }, 2000);
 }
 
-// Koble klikk på emoji-knappene til Firestore
-document.querySelectorAll(".emoji-btn").forEach(btn => {
-  btn.onclick = async () => {
-    if (!activeGame || activeGame.status !== "active" || !currentUser) return;
-    const emoji = btn.dataset.emoji;
-    const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
-    try {
-      await updateDoc(doc(db, "games", activeGame.id), {
-        lastEmoji: {
-          emoji: emoji,
-          by: myColor,
-          at: Date.now()
-        }
-      });
-    } catch (e) {
-      console.error("Kunne ikke sende emoji:", e);
-    }
-  };
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".emoji-btn");
+  if (!btn || !activeGame || activeGame.status !== "active" || !currentUser) return;
+  const emoji = btn.dataset.emoji || btn.textContent.trim();
+  const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+  try {
+    await updateDoc(doc(db, "games", activeGame.id), {
+      lastEmoji: {
+        emoji: emoji,
+        by: myColor,
+        at: Date.now()
+      }
+    });
+  } catch (err) {
+    console.error("Kunne ikke sende emoji:", err);
+  }
 });
-
 
 function playOnlineMoveSound() {
   if (typeof soundOn !== "undefined" && !soundOn) return;
@@ -259,47 +259,40 @@ function renderOnlineBoard() {
   const board = chess.board();
   const myColor = activeGame && currentUser && activeGame.blackUid === currentUser.uid ? "b" : "w";
   const isFlipped = myColor === "b";
+
   const inCheck = chess.inCheck();
-  const turnColor = chess.turn();
-
-  let lastFrom = null;
-  let lastTo = null;
-  if (activeGame && Array.isArray(activeGame.moves) && activeGame.moves.length > 0) {
-    const lastMoveStr = activeGame.moves[activeGame.moves.length - 1];
-    const parts = lastMoveStr.split("-");
-    if (parts.length === 2) {
-      lastFrom = parts.at(0);
-      lastTo = parts.at(1);
-    }
-  }
-
-  for (let i = 0; i < 64; i++) {
-    const r = isFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
-    const c = isFlipped ? 7 - (i % 8) : (i % 8);
-    const sqName = "abcdefgh".at(c) + (8 - r);
-    const isLight = (r + c) % 2 === 0;
-    const piece = board.at(r).at(c);
-
-    const sq = document.createElement("div");
-    sq.className = "square " + (isLight ? "light" : "dark");
-
-    if (sqName === lastFrom || sqName === lastTo) {
-      sq.classList.add("last-move");
-    }
-
-    if (inCheck && piece && piece.type === "k" && piece.color === turnColor) {
-      sq.classList.add("check");
-    }
-
-    if (selectedSq === sqName) sq.classList.add("selected");
-    if (legalTargets.includes(sqName)) {
-      sq.classList.add("legal");
-      if (piece) sq.classList.add("capture");
-    }
-
-    if (piece) {
-      const key = piece.color + piece.type.toUpperCase();
-
+const turnColor = chess.turn();
+let lastFrom = null;
+let lastTo = null;
+if (activeGame && Array.isArray(activeGame.moves) && activeGame.moves.length > 0) {
+const lastMoveStr = activeGame.moves[activeGame.moves.length - 1];
+const parts = lastMoveStr.split("-");
+if (parts.length === 2) {
+lastFrom = parts.at(0);
+lastTo = parts.at(1);
+}
+}
+for (let i = 0; i < 64; i++) {
+const r = isFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+const c = isFlipped ? 7 - (i % 8) : (i % 8);
+const sqName = "abcdefgh".at(c) + (8 - r);
+const isLight = (r + c) % 2 === 0;
+const piece = board.at(r).at(c);
+const sq = document.createElement("div");
+sq.className = "square " + (isLight ? "light" : "dark");
+if (sqName === lastFrom || sqName === lastTo) {
+sq.classList.add("last-move");
+}
+if (inCheck && piece && piece.type === "k" && piece.color === turnColor) {
+sq.classList.add("check");
+}
+if (selectedSq === sqName) sq.classList.add("selected");
+if (legalTargets.includes(sqName)) {
+sq.classList.add("legal");
+if (piece) sq.classList.add("capture");
+}
+if (piece) {
+const key = piece.color + piece.type.toUpperCase();
 const img = document.createElement("img");
 img.src = PIECE_IMAGES[key];
 img.style.width = "92%";
@@ -434,23 +427,22 @@ myWaiting = g;
 } else {
 const row = document.createElement("div");
 row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:rgba(255,255,255,0.06); border-radius:6px;";
-row.innerHTML = "<span><strong>" + (g.whiteName || "Spiller").split("@")[0] + "</strong> (12t+15m)</span>";
+row.innerHTML = "" + (g.whiteName || "Spiller").split("@")[0] + " (12t+15m)";
 const btn = document.createElement("button");
 btn.textContent = tOn("play");
 btn.className = "primary lobby-play-btn";
 btn.style.cssText = "flex:0 0 auto; padding:4px 12px;";
 btn.onclick = async () => {
-  btn.disabled = true;
-  try { await apiJoinGame({ gameId: g.id }); } catch (e) { alert(e.message); btn.disabled = false; }
+btn.disabled = true;
+try { await apiJoinGame({ gameId: g.id }); } catch (e) { alert(e.message); btn.disabled = false; }
 };
 row.appendChild(btn);
 lobbyList.appendChild(row);
 }
 });
 if (lobbyList.innerHTML === "") {
-  lobbyList.innerHTML = "<div style='opacity:0.6;'>" + tOn("emptyLobby") + "</div>";
+lobbyList.innerHTML = "" + tOn("emptyLobby") + "";
 }
-
 if (myWaiting && (!activeGame || activeGame.status !== "active")) {
 activeGame = myWaiting;
 syncUI();
@@ -605,305 +597,266 @@ document.getElementById("onLogoutBtn").textContent = tOn("logout");
 document.getElementById("onCreateBtn").textContent = tOn("createBtn");
 const panelTitle = document.querySelector("#online .panel h1");
 if (panelTitle) {
-  panelTitle.textContent = isEn ? "Online 12h + 15m" : "Online 12t + 15m";
+panelTitle.textContent = isEn ? "Online 12h + 15m" : "Online 12t + 15m";
 }
 const lobbyHeader = lobbyBox.querySelector("div");
 if (lobbyHeader) {
-  lobbyHeader.textContent = tOn("openChallenges");
+lobbyHeader.textContent = tOn("openChallenges");
 }
 if (lobbyList.children.length === 1 && !lobbyList.querySelector("button")) {
-  lobbyList.innerHTML = "<div style='opacity:0.6;'>" + tOn("emptyLobby") + "</div>";
+lobbyList.innerHTML = "" + tOn("emptyLobby") + "";
 }
 if (!currentUser) {
-  lobbyBox.style.display = "none";
-  gameControls.style.display = "none";
-  statusEl.textContent = tOn("loginPrompt");
-  renderOnlineBoard();
-  return;
+lobbyBox.style.display = "none";
+gameControls.style.display = "none";
+statusEl.textContent = tOn("loginPrompt");
+renderOnlineBoard();
+return;
 }
 if (activeGame) {
-  lobbyBox.style.display = "none";
-  gameControls.style.display = "flex";
-  const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
-  const chessState = new Chess(activeGame.fen);
-  if (activeGame.status === "waiting") {
-    statusEl.textContent = tOn("waitingOpp");
-  } else if (activeGame.status !== "active") {
-    const wName = (activeGame.whiteName || tOn("white")).split("@")[0];
-    const bName = (activeGame.blackName || tOn("black")).split("@")[0];
-    const isAborted = activeGame.winner === "aborted" || activeGame.reason === "aborted";
-    const isDraw = activeGame.winner === "draw" || activeGame.reason === "draw" || activeGame.reason === "stalemate" || chessState.isDraw();
-    let winnerName = wName;
-    let loserName = bName;
-    if (activeGame.winner === "black" || (chessState.isCheckmate() && chessState.turn() === "w")) {
-      winnerName = bName;
-      loserName = wName;
-    }
-
-    let lastShownEmojiAt = 0;
-let emojiTimeout = null;
-
-function showFloatingEmoji(emoji) {
-  const popup = document.getElementById("onEmojiPopup");
-  if (!popup || !emoji) return;
-  popup.textContent = emoji;
-  popup.style.opacity = "1";
-  popup.style.transform = "translate(-50%, -50%) scale(1.2)";
-  
-  clearTimeout(emojiTimeout);
-  emojiTimeout = setTimeout(() => {
-    popup.style.opacity = "0";
-    popup.style.transform = "translate(-50%, -50%) scale(0.5)";
-  }, 2000);
+lobbyBox.style.display = "none";
+gameControls.style.display = "flex";
+const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+const chessState = new Chess(activeGame.fen);
+if (activeGame.lastEmoji && activeGame.lastEmoji.at > lastShownEmojiAt) {
+lastShownEmojiAt = activeGame.lastEmoji.at;
+showFloatingEmoji(activeGame.lastEmoji.emoji);
 }
-
-// Koble klikk på emoji-knappene til Firestore
-document.querySelectorAll(".emoji-btn").forEach(btn => {
-  btn.onclick = async () => {
-    if (!activeGame || activeGame.status !== "active" || !currentUser) return;
-    const emoji = btn.dataset.emoji;
-    const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
-    try {
-      await updateDoc(doc(db, "games", activeGame.id), {
-        lastEmoji: {
-          emoji: emoji,
-          by: myColor,
-          at: Date.now()
-        }
-      });
-    } catch (e) {
-      console.error("Kunne ikke sende emoji:", e);
-    }
-  };
-});
-
-
-    const fillNames = (str) => str.replace("{winner}", winnerName).replace("{loser}", loserName);
-    let statusMsg = tOn("gameOver");
-    let modalTitle = "";
-    let modalReason = "";
-    if (isAborted) {
-      const aborter = (activeGame.abortedBy || "").split("@")[0] || wName;
-      statusMsg = tOn("abortedStatus");
-      modalTitle = tOn("abortedTitle");
-      modalReason = tOn("abortedByPlayer").replace("{player}", aborter);
-    } else if (isDraw) {
-      statusMsg = tOn("drawGame");
-      modalTitle = tOn("drawTitle");
-      modalReason = tOn("byAgreement");
-    } else if (activeGame.reason === "resigned") {
-      statusMsg = "🏆 " + fillNames(tOn("resignWin"));
-      modalTitle = "🏆 " + fillNames(tOn("winnerModalTitle"));
-      modalReason = fillNames(tOn("byResignation"));
-    } else if (activeGame.reason === "timeout") {
-      statusMsg = "🏆 " + fillNames(tOn("timeoutWin"));
-      modalTitle = "🏆 " + fillNames(tOn("winnerModalTitle"));
-      modalReason = fillNames(tOn("byTimeout"));
-    } else if (chessState.isCheckmate() || activeGame.reason === "checkmate") {
-      statusMsg = "🏆 " + fillNames(tOn("checkmateWin"));
-      modalTitle = "🏆 " + fillNames(tOn("winnerModalTitle"));
-      modalReason = tOn("byCheckmate");
-    } else {
-      statusMsg = "🏆 " + fillNames(tOn("winnerModalTitle"));
-      modalTitle = statusMsg;
-      modalReason = "";
-    }
-    statusEl.textContent = statusMsg;
-    if (modalTitle && shownResultForGameId !== activeGame.id) {
-      shownResultForGameId = activeGame.id;
-      showOnlineResultModal(modalTitle, modalReason, isDraw || isAborted);
-    }
-  } else {
-    shownResultForGameId = null;
-    const baseText = activeGame.turn === myColor ? tOn("yourTurn") : tOn("oppTurn");
-    statusEl.textContent = chessState.inCheck() ? "⚠️ " + tOn("checkWarn") + " — " + baseText : baseText;
-  }
-  document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
-  const offerBtn = document.getElementById("onOfferDrawBtn");
-  const offerBox = document.getElementById("onDrawOfferBox");
-  if (activeGame.status === "active") {
-    offerBtn.style.display = "block";
-    if (activeGame.drawOfferBy === myColor) {
-      offerBtn.textContent = tOn("drawOffered");
-      offerBtn.disabled = true;
-      offerBox.style.display = "none";
-    } else if (activeGame.drawOfferBy && activeGame.drawOfferBy !== myColor) {
-      offerBtn.style.display = "none";
-      offerBox.style.display = "flex";
-      document.getElementById("onDrawOfferText").textContent = tOn("oppOfferedDraw");
-      document.getElementById("onAcceptDrawBtn").textContent = tOn("accept");
-      document.getElementById("onDeclineDrawBtn").textContent = tOn("decline");
-    } else {
-      offerBtn.textContent = tOn("offerDraw");
-      offerBtn.disabled = false;
-      offerBox.style.display = "none";
-    }
-  } else {
-    offerBtn.style.display = "none";
-    offerBox.style.display = "none";
-  }
+if (activeGame.status === "waiting") {
+statusEl.textContent = tOn("waitingOpp");
+} else if (activeGame.status !== "active") {
+const wName = (activeGame.whiteName || tOn("white")).split("@")[0];
+const bName = (activeGame.blackName || tOn("black")).split("@")[0];
+const isAborted = activeGame.winner === "aborted" || activeGame.reason === "aborted";
+const isDraw = activeGame.winner === "draw" || activeGame.reason === "draw" || activeGame.reason === "stalemate" || chessState.isDraw();
+let winnerName = wName;
+let loserName = bName;
+if (activeGame.winner === "black" || (chessState.isCheckmate() && chessState.turn() === "w")) {
+winnerName = bName;
+loserName = wName;
+}
+const fillNames = (str) => str.replace("{winner}", winnerName).replace("{loser}", loserName);
+let statusMsg = tOn("gameOver");
+let modalTitle = "";
+let modalReason = "";
+if (isAborted) {
+const aborter = (activeGame.abortedBy || "").split("@")[0] || wName;
+statusMsg = tOn("abortedStatus");
+modalTitle = tOn("abortedTitle");
+modalReason = tOn("abortedByPlayer").replace("{player}", aborter);
+} else if (isDraw) {
+statusMsg = tOn("drawGame");
+modalTitle = tOn("drawTitle");
+modalReason = tOn("byAgreement");
+} else if (activeGame.reason === "resigned") {
+statusMsg = "🏆 " + fillNames(tOn("resignWin"));
+modalTitle = "🏆 " + fillNames(tOn("winnerModalTitle"));
+modalReason = fillNames(tOn("byResignation"));
+} else if (activeGame.reason === "timeout") {
+statusMsg = "🏆 " + fillNames(tOn("timeoutWin"));
+modalTitle = "🏆 " + fillNames(tOn("winnerModalTitle"));
+modalReason = fillNames(tOn("byTimeout"));
+} else if (chessState.isCheckmate() || activeGame.reason === "checkmate") {
+statusMsg = "🏆 " + fillNames(tOn("checkmateWin"));
+modalTitle = "🏆 " + fillNames(tOn("winnerModalTitle"));
+modalReason = tOn("byCheckmate");
 } else {
-  activeGame = null;
-  lobbyBox.style.display = "flex";
-  gameControls.style.display = "none";
-  statusEl.textContent = tOn("lobbyPrompt");
+statusMsg = "🏆 " + fillNames(tOn("winnerModalTitle"));
+modalTitle = statusMsg;
+modalReason = "";
+}
+statusEl.textContent = statusMsg;
+if (modalTitle && shownResultForGameId !== activeGame.id) {
+shownResultForGameId = activeGame.id;
+showOnlineResultModal(modalTitle, modalReason, isDraw || isAborted);
+}
+} else {
+shownResultForGameId = null;
+const baseText = activeGame.turn === myColor ? tOn("yourTurn") : tOn("oppTurn");
+statusEl.textContent = chessState.inCheck() ? "⚠️ " + tOn("checkWarn") + " — " + baseText : baseText;
+}
+document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
+const offerBtn = document.getElementById("onOfferDrawBtn");
+const offerBox = document.getElementById("onDrawOfferBox");
+if (activeGame.status === "active") {
+offerBtn.style.display = "block";
+if (activeGame.drawOfferBy === myColor) {
+offerBtn.textContent = tOn("drawOffered");
+offerBtn.disabled = true;
+offerBox.style.display = "none";
+} else if (activeGame.drawOfferBy && activeGame.drawOfferBy !== myColor) {
+offerBtn.style.display = "none";
+offerBox.style.display = "flex";
+document.getElementById("onDrawOfferText").textContent = tOn("oppOfferedDraw");
+document.getElementById("onAcceptDrawBtn").textContent = tOn("accept");
+document.getElementById("onDeclineDrawBtn").textContent = tOn("decline");
+} else {
+offerBtn.textContent = tOn("offerDraw");
+offerBtn.disabled = false;
+offerBox.style.display = "none";
+}
+} else {
+offerBtn.style.display = "none";
+offerBox.style.display = "none";
+}
+} else {
+activeGame = null;
+lastShownEmojiAt = 0;
+lobbyBox.style.display = "flex";
+gameControls.style.display = "none";
+statusEl.textContent = tOn("lobbyPrompt");
 }
 updateClocks();
 renderOnlineBoard();
 }
-
 document.getElementById("onLoginBtn").onclick = () => {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  signInWithPopup(auth, provider);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+signInWithPopup(auth, provider);
 };
-
 document.getElementById("onEmailLoginBtn").onclick = async () => {
-  const email = document.getElementById("onEmailInput").value.trim();
-  const pass = document.getElementById("onPassInput").value;
-  if (!email || !pass) return alert("Skriv inn både e-post og passord.");
-  try {
-    await signInWithEmailAndPassword(auth, email, pass);
-  } catch (e) {
-    alert("Innlogging feilet: " + e.message);
-  }
+const email = document.getElementById("onEmailInput").value.trim();
+const pass = document.getElementById("onPassInput").value;
+if (!email || !pass) return alert("Skriv inn både e-post og passord.");
+try {
+await signInWithEmailAndPassword(auth, email, pass);
+} catch (e) {
+alert("Innlogging feilet: " + e.message);
+}
 };
-
 document.getElementById("onEmailRegBtn").onclick = async () => {
-  const nick = document.getElementById("onNickInput").value.trim();
-  const email = document.getElementById("onEmailInput").value.trim();
-  const pass = document.getElementById("onPassInput").value;
-  if (!email || pass.length < 6) return alert("Skriv inn e-post og et passord på minst 6 tegn.");
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-    const displayName = nick || email.split("@")[0];
-    await updateProfile(cred.user, { displayName });
-    await cred.user.getIdToken(true);
-    await cred.user.reload();
-    document.getElementById("onUserName").textContent = displayName;
-  } catch (e) {
-    alert("Registrering feilet: " + e.message);
-  }
+const nick = document.getElementById("onNickInput").value.trim();
+const email = document.getElementById("onEmailInput").value.trim();
+const pass = document.getElementById("onPassInput").value;
+if (!email || pass.length < 6) return alert("Skriv inn e-post og et passord på minst 6 tegn.");
+try {
+const cred = await createUserWithEmailAndPassword(auth, email, pass);
+const displayName = nick || email.split("@")[0];
+await updateProfile(cred.user, { displayName });
+await cred.user.getIdToken(true);
+await cred.user.reload();
+document.getElementById("onUserName").textContent = displayName;
+} catch (e) {
+alert("Registrering feilet: " + e.message);
+}
 };
-
 document.getElementById("onForgotPassBtn").onclick = async (e) => {
-  e.preventDefault();
-  const email = document.getElementById("onEmailInput").value.trim();
-  if (!email) return alert("Skriv inn e-postadressen din i feltet over først, og trykk deretter «Glemt passord?».");
-  try {
-    await sendPasswordResetEmail(auth, email);
-    alert("E-post for å tilbakestille passord er sendt til " + email + " (sjekk eventuelt søppelpost).");
-  } catch (err) {
-    alert("Kunne ikke sende e-post: " + err.message);
-  }
+e.preventDefault();
+const email = document.getElementById("onEmailInput").value.trim();
+if (!email) return alert("Skriv inn e-postadressen din i feltet over først, og trykk deretter «Glemt passord?».");
+try {
+await sendPasswordResetEmail(auth, email);
+alert("E-post for å tilbakestille passord er sendt til " + email + " (sjekk eventuelt søppelpost).");
+} catch (err) {
+alert("Kunne ikke sende e-post: " + err.message);
+}
 };
-
 document.getElementById("onLogoutBtn").onclick = () => signOut(auth);
-
 document.getElementById("onCreateBtn").onclick = async () => {
-  try { await apiCreateGame(); } catch (e) { alert(e.message); }
+try {
+await apiCreateGame();
+} catch (e) {
+alert(e.message);
+}
 };
-
 document.getElementById("onResignBtn").onclick = async () => {
-  if (!activeGame) return;
-  if (activeGame.status !== "waiting" && activeGame.status !== "active") {
-    activeGame = null;
-    lastMoveCount = 0;
-    syncUI();
-    return;
-  }
-
-  const isWaiting = activeGame.status === "waiting";
-  const isAbort = !isWaiting && canAbortActiveGame(activeGame);
-
-  let title = tOn("resignBtn");
-  let msg = tOn("resignConfirm");
-  if (isWaiting) {
-    title = tOn("cancelBtn");
-    msg = tOn("cancelConfirm");
-  } else if (isAbort) {
-    title = tOn("cancelBtn");
-    msg = tOn("abortConfirm");
-  }
-
-  const ok = await askOnlineConfirm(title, msg);
-  if (!ok) return;
-
-  try {
-    if (isAbort) {
-      const myName = (currentUser && (currentUser.displayName || currentUser.email)) || "Spiller";
-      await updateDoc(doc(db, "games", activeGame.id), {
-        status: "finished",
-        winner: "aborted",
-        reason: "aborted",
-        abortedBy: myName,
-        drawOfferBy: null
-      });
-    } else {
-      await apiResignGame({ gameId: activeGame.id });
-      if (isWaiting) {
-        activeGame = null;
-        syncUI();
-      }
-    }
-  } catch (e) {
-    alert(e.message);
-  }
-};
-
-document.getElementById("onClaimTimeoutBtn").onclick = async () => {
-  if (!activeGame) return;
-  try { await apiClaimTimeout({ gameId: activeGame.id }); } catch (e) { alert(e.message); }
-};
-
-document.getElementById("onOfferDrawBtn").onclick = async () => {
-  if (!activeGame || activeGame.status !== "active" || !currentUser) return;
-  const ok = await askOnlineConfirm(tOn("offerDraw"), tOn("offerDrawConfirm"));
-  if (!ok) return;
-  const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
-  try {
-    await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: myColor });
-  } catch (e) {
-    alert(e.message);
-  }
-};
-
-document.getElementById("onAcceptDrawBtn").onclick = async () => {
-  if (!activeGame) return;
-  try {
-    await updateDoc(doc(db, "games", activeGame.id), {
-      status: "finished",
-      winner: "draw",
-      reason: "draw",
-      drawOfferBy: null
-    });
-  } catch (e) {
-    alert(e.message);
-  }
-};
-
-document.getElementById("onDeclineDrawBtn").onclick = async () => {
-  if (!activeGame) return;
-  try {
-    await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: null });
-  } catch (e) {
-    alert(e.message);
-  }
-};
-
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
-  document.getElementById("onLoginArea").style.display = user ? "none" : "flex";
-  document.getElementById("onUserRow").style.display = user ? "flex" : "none";
-  if (user) {
-    document.getElementById("onUserName").textContent = user.displayName || user.email.split("@")[0];
-    startListeners(user.uid);
-  } else {
-    activeGame = null;
-    syncUI();
-  }
+if (!activeGame) return;
+if (activeGame.status !== "waiting" && activeGame.status !== "active") {
+activeGame = null;
+lastMoveCount = 0;
+syncUI();
+return;
+}
+const isWaiting = activeGame.status === "waiting";
+const isAbort = !isWaiting && canAbortActiveGame(activeGame);
+let title = tOn("resignBtn");
+let msg = tOn("resignConfirm");
+if (isWaiting) {
+title = tOn("cancelBtn");
+msg = tOn("cancelConfirm");
+} else if (isAbort) {
+title = tOn("cancelBtn");
+msg = tOn("abortConfirm");
+}
+const ok = await askOnlineConfirm(title, msg);
+if (!ok) return;
+try {
+if (isAbort) {
+const myName = (currentUser && (currentUser.displayName || currentUser.email)) || "Spiller";
+await updateDoc(doc(db, "games", activeGame.id), {
+status: "finished",
+winner: "aborted",
+reason: "aborted",
+abortedBy: myName,
+drawOfferBy: null
 });
-
+} else {
+await apiResignGame({ gameId: activeGame.id });
+if (isWaiting) {
+activeGame = null;
+syncUI();
+}
+}
+} catch (e) {
+alert(e.message);
+}
+};
+document.getElementById("onClaimTimeoutBtn").onclick = async () => {
+if (!activeGame) return;
+try {
+await apiClaimTimeout({ gameId: activeGame.id });
+} catch (e) {
+alert(e.message);
+}
+};
+document.getElementById("onOfferDrawBtn").onclick = async () => {
+if (!activeGame || activeGame.status !== "active" || !currentUser) return;
+const ok = await askOnlineConfirm(tOn("offerDraw"), tOn("offerDrawConfirm"));
+if (!ok) return;
+const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
+try {
+await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: myColor });
+} catch (e) {
+alert(e.message);
+}
+};
+document.getElementById("onAcceptDrawBtn").onclick = async () => {
+if (!activeGame) return;
+try {
+await updateDoc(doc(db, "games", activeGame.id), {
+status: "finished",
+winner: "draw",
+reason: "draw",
+drawOfferBy: null
+});
+} catch (e) {
+alert(e.message);
+}
+};
+document.getElementById("onDeclineDrawBtn").onclick = async () => {
+if (!activeGame) return;
+try {
+await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: null });
+} catch (e) {
+alert(e.message);
+}
+};
+onAuthStateChanged(auth, (user) => {
+currentUser = user;
+document.getElementById("onLoginArea").style.display = user ? "none" : "flex";
+document.getElementById("onUserRow").style.display = user ? "flex" : "none";
+if (user) {
+document.getElementById("onUserName").textContent = user.displayName || user.email.split("@")[0];
+startListeners(user.uid);
+} else {
+activeGame = null;
+syncUI();
+}
+});
 renderOnlineBoard();
-
 document.querySelectorAll(".lang-switch button").forEach(btn => btn.addEventListener("click", () => setTimeout(syncUI, 50)));
+
+
+
+
+
