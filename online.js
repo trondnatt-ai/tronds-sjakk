@@ -255,12 +255,12 @@ function playOnlineEndSound(isDraw) {
 
 function fmtMs(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-
-  return ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")};
+  const h = String(Math.floor(s / 3600)).padStart(2, "0");
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const sec = String(s % 60).padStart(2, "0");
+  return h + ":" + m + ":" + sec;
 }
+
 function renderOnlineBoard() {
 boardEl.innerHTML = "";
 const chess = new Chess(activeGame ? activeGame.fen : undefined);
