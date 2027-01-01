@@ -42,14 +42,17 @@ const lobbyList = document.getElementById("onLobbyList");
 const gameControls = document.getElementById("onGameControls");
 
 const ON_TXT = {
-  
   no: {
     yourTurn: "Din tur!",
     oppTurn: "Venter på motstanderens trekk...",
     waitingOpp: "Venter på at en motstander blir med...",
     checkWarn: "Sjakk!",
-    checkmateWin: "Sjakkmatt! Du vant!",
-    checkmateLoss: "Sjakkmatt! Du tapte.",
+    checkmateWin: "Sjakkmatt! {winner} vinner!",
+    checkmateLoss: "Sjakkmatt! {winner} vinner!",
+    resignWin: "{loser} ga opp! {winner} vinner!",
+    resignLoss: "{loser} ga opp! {winner} vinner!",
+    timeoutWin: "Tiden gikk ut! {winner} vinner!",
+    timeoutLoss: "Tiden gikk ut! {winner} vinner!",
     drawGame: "Remis! Partiet endte uavgjort.",
     gameOver: "Partiet er over.",
     loginPrompt: "Logg inn for å spille online",
@@ -62,7 +65,8 @@ const ON_TXT = {
     cancelBtn: "Avbryt",
     resignBtn: "Gi opp",
     backToLobby: "Tilbake til lobby",
-    resignConfirm: "Er du sikker på at du vil gi opp / avbryte partiet?",
+    cancelConfirm: "Er du sikker på at du vil avbryte og slette denne utfordringen?",
+    resignConfirm: "Er du sikker på at du vil gi opp partiet?",
     waitingShort: "Venter...",
     waitingOppShort: "Venter på motstander...",
     you: "Deg",
@@ -75,15 +79,27 @@ const ON_TXT = {
     oppOfferedDraw: "Motstander tilbyr remis",
     accept: "Godta",
     decline: "Avslå",
-    offerDrawConfirm: "Vil du tilby remis til motstanderen?"
+    offerDrawConfirm: "Vil du tilby remis til motstanderen?",
+    yes: "Ja",
+    no: "Avbryt",
+    winnerModalTitle: "{winner} vinner!",
+    drawTitle: "Remis!",
+    byCheckmate: "Ved sjakkmatt",
+    byResignation: "{loser} ga opp",
+    byTimeout: "{loser} gikk tom for tid",
+    byAgreement: "Partiet endte uavgjort"
   },
   en: {
     yourTurn: "Your turn!",
     oppTurn: "Waiting for opponent's move...",
     waitingOpp: "Waiting for an opponent to join...",
-     checkWarn: "Check!",
-    checkmateWin: "Checkmate! You won!",
-    checkmateLoss: "Checkmate! You lost.",
+    checkWarn: "Check!",
+    checkmateWin: "Checkmate! {winner} wins!",
+    checkmateLoss: "Checkmate! {winner} wins!",
+    resignWin: "{loser} resigned! {winner} wins!",
+    resignLoss: "{loser} resigned! {winner} wins!",
+    timeoutWin: "Time ran out! {winner} wins!",
+    timeoutLoss: "Time ran out! {winner} wins!",
     drawGame: "Draw! The game ended in a tie.",
     gameOver: "Game over.",
     loginPrompt: "Log in to play online",
@@ -93,10 +109,11 @@ const ON_TXT = {
     white: "White",
     black: "Black",
     play: "Play",
-    resignBtn: "Resign",
     cancelBtn: "Cancel",
+    resignBtn: "Resign",
     backToLobby: "Back to lobby",
-    resignConfirm: "Are you sure you want to resign / cancel the game?",
+    cancelConfirm: "Are you sure you want to cancel and remove this challenge?",
+    resignConfirm: "Are you sure you want to resign the game?",
     waitingShort: "Waiting...",
     waitingOppShort: "Waiting for opponent...",
     you: "You",
@@ -109,9 +126,18 @@ const ON_TXT = {
     oppOfferedDraw: "Opponent offers a draw",
     accept: "Accept",
     decline: "Decline",
-    offerDrawConfirm: "Do you want to offer a draw to your opponent?"
+    offerDrawConfirm: "Do you want to offer a draw to your opponent?",
+    yes: "Yes",
+    no: "Cancel",
+    winnerModalTitle: "{winner} wins!",
+    drawTitle: "Draw!",
+    byCheckmate: "By checkmate",
+    byResignation: "{loser} resigned",
+    byTimeout: "{loser} ran out of time",
+    byAgreement: "The game ended in a tie"
   }
 };
+
 const tOn = (k) => (ON_TXT[typeof currentLang !== "undefined" && currentLang === "en" ? "en" : "no"][k]);
 
 let lastMoveCount = 0;
@@ -436,21 +462,24 @@ function startListeners(uid) {
       lastMoveCount = newCount;
       activeGame = found;
 
-      // Lytt direkte på dette partiet slik at vi fanger sluttstillingen når det avsluttes
+            // Lytt direkte på dette partiet slik at begge spillere fanger sluttstillingen
       if (unsubFinished) unsubFinished();
-      unsubFinished = onSnapshot(doc(db, "games", found.id), (gameDoc) => {
+      const watchedId = found.id;
+      unsubFinished = onSnapshot(doc(db, "games", watchedId), (gameDoc) => {
         if (!gameDoc.exists()) return;
         const updated = { id: gameDoc.id, ...gameDoc.data() };
         if (updated.status !== "active" && updated.status !== "waiting") {
           const finalChess = new Chess(updated.fen);
           if (activeGame && activeGame.status === "active") {
-            playOnlineEndSound(finalChess.isDraw());
+            const isDrawEnd = updated.winner === "draw" || updated.reason === "draw" || finalChess.isDraw();
+            playOnlineEndSound(isDrawEnd);
           }
           activeGame = updated;
           lastMoveCount = 0;
           syncUI();
         }
       });
+
     } else if (activeGame && activeGame.status === "active") {
       // Vent kort på at unsubFinished oppdaterer sluttstillingen; fall tilbake til null hvis slettet
       setTimeout(() => {
@@ -622,12 +651,21 @@ const secBadge = document.getElementById("onSecBadge");
     const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
     const chessState = new Chess(activeGame.fen);
 
-        if (activeGame.status === "waiting") {
+            if (activeGame.status === "waiting") {
       statusEl.textContent = tOn("waitingOpp");
     } else if (activeGame.status !== "active") {
-      const iAmWhite = myColor === "w";
-      const iWon = (activeGame.winner === "white" && iAmWhite) || (activeGame.winner === "black" && !iAmWhite);
+      const wName = (activeGame.whiteName || tOn("white")).split("@")[0];
+      const bName = (activeGame.blackName || tOn("black")).split("@")[0];
       const isDraw = activeGame.winner === "draw" || activeGame.reason === "draw" || activeGame.reason === "stalemate" || chessState.isDraw();
+
+      let winnerName = wName;
+      let loserName = bName;
+      if (activeGame.winner === "black" || (chessState.isCheckmate() && chessState.turn() === "w")) {
+        winnerName = bName;
+        loserName = wName;
+      }
+
+      const fillNames = (str) => str.replace("{winner}", winnerName).replace("{loser}", loserName);
 
       let statusMsg = tOn("gameOver");
       let modalTitle = "";
@@ -638,18 +676,21 @@ const secBadge = document.getElementById("onSecBadge");
         modalTitle = tOn("drawTitle");
         modalReason = tOn("byAgreement");
       } else if (activeGame.reason === "resigned") {
-        statusMsg = iWon ? `🏆 ${tOn("resignWin")}` : `❌ ${tOn("resignLoss")}`;
-        modalTitle = iWon ? `🏆 ${tOn("youWonTitle")}` : tOn("youLostTitle");
-        modalReason = iWon ? tOn("byResignation") : tOn("youResigned");
+        statusMsg = `🏆 ${fillNames(tOn("resignWin"))}`;
+        modalTitle = `🏆 ${fillNames(tOn("winnerModalTitle"))}`;
+        modalReason = fillNames(tOn("byResignation"));
       } else if (activeGame.reason === "timeout") {
-        statusMsg = iWon ? `🏆 ${tOn("timeoutWin")}` : `❌ ${tOn("timeoutLoss")}`;
-        modalTitle = iWon ? `🏆 ${tOn("youWonTitle")}` : tOn("youLostTitle");
-        modalReason = iWon ? tOn("byTimeout") : tOn("youTimedOut");
+        statusMsg = `🏆 ${fillNames(tOn("timeoutWin"))}`;
+        modalTitle = `🏆 ${fillNames(tOn("winnerModalTitle"))}`;
+        modalReason = fillNames(tOn("byTimeout"));
       } else if (chessState.isCheckmate() || activeGame.reason === "checkmate") {
-        const mateWon = chessState.turn() !== myColor;
-        statusMsg = mateWon ? `🏆 ${tOn("checkmateWin")}` : `❌ ${tOn("checkmateLoss")}`;
-        modalTitle = mateWon ? `🏆 ${tOn("youWonTitle")}` : tOn("youLostTitle");
+        statusMsg = `🏆 ${fillNames(tOn("checkmateWin"))}`;
+        modalTitle = `🏆 ${fillNames(tOn("winnerModalTitle"))}`;
         modalReason = tOn("byCheckmate");
+      } else {
+        statusMsg = `🏆 ${fillNames(tOn("winnerModalTitle"))}`;
+        modalTitle = statusMsg;
+        modalReason = "";
       }
 
       statusEl.textContent = statusMsg;
