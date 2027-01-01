@@ -396,22 +396,23 @@ myWaiting = g;
 } else {
 const row = document.createElement("div");
 row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:rgba(255,255,255,0.06); border-radius:6px;";
-row.innerHTML = <span><strong>${(g.whiteName || "Spiller").split("@").at(0)}</strong> (12t+15m)</span>;
+row.innerHTML = "<span><strong>" + (g.whiteName || "Spiller").split("@")[0] + "</strong> (12t+15m)</span>";
 const btn = document.createElement("button");
 btn.textContent = tOn("play");
 btn.className = "primary lobby-play-btn";
 btn.style.cssText = "flex:0 0 auto; padding:4px 12px;";
 btn.onclick = async () => {
-btn.disabled = true;
-try { await apiJoinGame({ gameId: g.id }); } catch (e) { alert(e.message); btn.disabled = false; }
+  btn.disabled = true;
+  try { await apiJoinGame({ gameId: g.id }); } catch (e) { alert(e.message); btn.disabled = false; }
 };
 row.appendChild(btn);
 lobbyList.appendChild(row);
 }
 });
 if (lobbyList.innerHTML === "") {
-lobbyList.innerHTML = <div style='opacity:0.6;'>${tOn("emptyLobby")}</div>;
+  lobbyList.innerHTML = "<div style='opacity:0.6;'>" + tOn("emptyLobby") + "</div>";
 }
+
 if (myWaiting && (!activeGame || activeGame.status !== "active")) {
 activeGame = myWaiting;
 syncUI();
