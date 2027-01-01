@@ -394,14 +394,22 @@ topTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
 botTimeEl.classList.remove("clock-white", "clock-black", "clock-active");
 topClock.className = "clock-box " + (topIsWhite ? "clock-white" : "clock-black");
 botClock.className = "clock-box " + (topIsWhite ? "clock-black" : "clock-white");
-if (activeGame.status === "active") {
-const isTopTurn = (topIsWhite && activeGame.turn === "w") || (!topIsWhite && activeGame.turn === "b");
-if (isTopTurn) {
-topClock.classList.add("clock-active");
-} else {
-botClock.classList.add("clock-active");
-}
-}
+
+  topEl.classList.remove("name-active");
+  botEl.classList.remove("name-active");
+
+  if (activeGame.status === "active") {
+    const isTopTurn = (topIsWhite && activeGame.turn === "w") || (!topIsWhite && activeGame.turn === "b");
+    if (isTopTurn) {
+      topClock.classList.add("clock-active");
+      topEl.classList.add("name-active");
+    } else {
+      botClock.classList.add("clock-active");
+      botEl.classList.add("name-active");
+    }
+  }
+
+
 const oppOutOfTime = (myColor === "w" && bMs <= 0) || (myColor === "b" && wMs <= 0);
 document.getElementById("onClaimTimeoutBtn").style.display = (activeGame.status === "active" && oppOutOfTime) ? "block" : "none";
 if (activeGame.status === "active") {
