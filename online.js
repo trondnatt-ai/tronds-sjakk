@@ -59,7 +59,8 @@ const ON_TXT = {
     white: "Hvit",
     black: "Svart",
     play: "Spill",
-    resignBtn: "Gi opp / Avbryt",
+    cancelBtn: "Avbryt",
+    resignBtn: "Gi opp",
     backToLobby: "Tilbake til lobby",
     resignConfirm: "Er du sikker på at du vil gi opp / avbryte partiet?",
     waitingShort: "Venter...",
@@ -92,7 +93,8 @@ const ON_TXT = {
     white: "White",
     black: "Black",
     play: "Play",
-    resignBtn: "Resign / Cancel",
+    resignBtn: "Resign",
+    cancelBtn: "Cancel",
     backToLobby: "Back to lobby",
     resignConfirm: "Are you sure you want to resign / cancel the game?",
     waitingShort: "Waiting...",
@@ -383,7 +385,7 @@ function startListeners(uid) {
 
         const btn = document.createElement("button");
         btn.textContent = tOn("play");
-        btn.className = "primary";
+        btn.className = "primary lobby-play-btn";
         btn.style.cssText = "flex:0 0 auto; padding:4px 12px;";
         btn.onclick = async () => {
           btn.disabled = true;
@@ -466,6 +468,68 @@ function startListeners(uid) {
   
 }
 
+let shownResultForGameId = null;
+
+function askOnlineConfirm(title, message) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("onConfirmModal");
+    document.getElementById("onConfirmTitle").textContent = title;
+    document.getElementById("onConfirmText").textContent = message;
+    const yesBtn = document.getElementById("onConfirmYesBtn");
+    const noBtn = document.getElementById("onConfirmNoBtn");
+    yesBtn.textContent = tOn("yes");
+    noBtn.textContent = tOn("no");
+
+    modal.style.display = "flex";
+
+    const cleanup = (answer) => {
+      modal.style.display = "none";
+      yesBtn.onclick = null;
+      noBtn.onclick = null;
+      resolve(answer);
+    };
+
+    yesBtn.onclick = () => cleanup(true);
+    noBtn.onclick = () => cleanup(false);
+  });
+}
+
+function showOnlineResultModal(title, reason, isDraw) {
+  const modal = document.getElementById("winModal");
+  if (!modal) return;
+
+  const iconEl = document.getElementById("modalIcon");
+  if (iconEl) iconEl.style.display = isDraw ? "none" : "flex";
+
+  document.getElementById("winnerText").textContent = title;
+  document.getElementById("reasonText").textContent = reason;
+
+  const newBtn = document.getElementById("newGameBtn");
+  const rematchBtn = document.getElementById("rematchBtn");
+  if (rematchBtn) rematchBtn.style.display = "none";
+
+  if (newBtn) {
+    newBtn.textContent = tOn("backToLobby");
+    newBtn.onclick = () => {
+      modal.style.display = "none";
+      if (rematchBtn) rematchBtn.style.display = "";
+      activeGame = null;
+      lastMoveCount = 0;
+      syncUI();
+    };
+  }
+
+  const closeBtn = document.getElementById("closeModal");
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      modal.style.display = "none";
+      if (rematchBtn) rematchBtn.style.display = "";
+    };
+  }
+
+  modal.style.display = "flex";
+}
+
 
 function syncUI() {
 
@@ -507,8 +571,23 @@ const secBadge = document.getElementById("onSecBadge");
 
 
 
+
+    // Oppdater alle "Spill"-knapper i lobbyen ved språkbytte
+  document.querySelectorAll(".lobby-play-btn").forEach(b => {
+    b.textContent = tOn("play");
+  });
+
+  const isWaiting = activeGame && activeGame.status === "waiting";
   const isFinished = activeGame && activeGame.status !== "waiting" && activeGame.status !== "active";
-  document.getElementById("onResignBtn").textContent = isFinished ? tOn("backToLobby") : tOn("resignBtn");
+  const resignBtn = document.getElementById("onResignBtn");
+  if (isFinished) {
+    resignBtn.textContent = tOn("backToLobby");
+  } else if (isWaiting) {
+    resignBtn.textContent = tOn("cancelBtn");
+  } else {
+    resignBtn.textContent = tOn("resignBtn");
+  }
+
   document.getElementById("onLogoutBtn").textContent = tOn("logout");
   document.getElementById("onCreateBtn").textContent = tOn("createBtn");
   // Oversett overskriften "Online 2t + 15m" -> "Online 12h + 15m"
@@ -543,19 +622,48 @@ const secBadge = document.getElementById("onSecBadge");
     const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
     const chessState = new Chess(activeGame.fen);
 
-    if (activeGame.status === "waiting") {
+        if (activeGame.status === "waiting") {
       statusEl.textContent = tOn("waitingOpp");
-    } else if (chessState.isCheckmate() || activeGame.result === "checkmate") {
-      const iWon = chessState.turn() !== myColor;
-      statusEl.textContent = iWon ? `🏆 ${tOn("checkmateWin")}` : `❌ ${tOn("checkmateLoss")}`;
-    } else if (chessState.isDraw() || activeGame.reason === "draw" || activeGame.winner === "draw") {
-      statusEl.textContent = tOn("drawGame");
     } else if (activeGame.status !== "active") {
-      statusEl.textContent = tOn("gameOver");
+      const iAmWhite = myColor === "w";
+      const iWon = (activeGame.winner === "white" && iAmWhite) || (activeGame.winner === "black" && !iAmWhite);
+      const isDraw = activeGame.winner === "draw" || activeGame.reason === "draw" || activeGame.reason === "stalemate" || chessState.isDraw();
+
+      let statusMsg = tOn("gameOver");
+      let modalTitle = "";
+      let modalReason = "";
+
+      if (isDraw) {
+        statusMsg = tOn("drawGame");
+        modalTitle = tOn("drawTitle");
+        modalReason = tOn("byAgreement");
+      } else if (activeGame.reason === "resigned") {
+        statusMsg = iWon ? `🏆 ${tOn("resignWin")}` : `❌ ${tOn("resignLoss")}`;
+        modalTitle = iWon ? `🏆 ${tOn("youWonTitle")}` : tOn("youLostTitle");
+        modalReason = iWon ? tOn("byResignation") : tOn("youResigned");
+      } else if (activeGame.reason === "timeout") {
+        statusMsg = iWon ? `🏆 ${tOn("timeoutWin")}` : `❌ ${tOn("timeoutLoss")}`;
+        modalTitle = iWon ? `🏆 ${tOn("youWonTitle")}` : tOn("youLostTitle");
+        modalReason = iWon ? tOn("byTimeout") : tOn("youTimedOut");
+      } else if (chessState.isCheckmate() || activeGame.reason === "checkmate") {
+        const mateWon = chessState.turn() !== myColor;
+        statusMsg = mateWon ? `🏆 ${tOn("checkmateWin")}` : `❌ ${tOn("checkmateLoss")}`;
+        modalTitle = mateWon ? `🏆 ${tOn("youWonTitle")}` : tOn("youLostTitle");
+        modalReason = tOn("byCheckmate");
+      }
+
+      statusEl.textContent = statusMsg;
+
+      if (modalTitle && shownResultForGameId !== activeGame.id) {
+        shownResultForGameId = activeGame.id;
+        showOnlineResultModal(modalTitle, modalReason, isDraw);
+      }
     } else {
+      shownResultForGameId = null;
       const baseText = activeGame.turn === myColor ? tOn("yourTurn") : tOn("oppTurn");
       statusEl.textContent = chessState.inCheck() ? `⚠️ ${tOn("checkWarn")} — ${baseText}` : baseText;
     }
+
 
     document.getElementById("onMovesHistory").textContent = (activeGame.moves || []).join(", ");
         const offerBtn = document.getElementById("onOfferDrawBtn");
@@ -654,8 +762,23 @@ document.getElementById("onResignBtn").onclick = async () => {
     syncUI();
     return;
   }
-  if (!confirm(tOn("resignConfirm"))) return;
-  try { await apiResignGame({ gameId: activeGame.id }); activeGame = null; syncUI(); } catch (e) { alert(e.message); }
+
+  const isWaiting = activeGame.status === "waiting";
+  const ok = await askOnlineConfirm(
+    isWaiting ? tOn("cancelBtn") : tOn("resignBtn"),
+    isWaiting ? tOn("cancelConfirm") : tOn("resignConfirm")
+  );
+  if (!ok) return;
+
+  try {
+    await apiResignGame({ gameId: activeGame.id });
+    if (isWaiting) {
+      activeGame = null;
+      syncUI();
+    }
+  } catch (e) {
+    alert(e.message);
+  }
 };
 
 
@@ -665,7 +788,8 @@ document.getElementById("onClaimTimeoutBtn").onclick = async () => {
 };
 document.getElementById("onOfferDrawBtn").onclick = async () => {
   if (!activeGame || activeGame.status !== "active" || !currentUser) return;
-  if (!confirm(tOn("offerDrawConfirm"))) return;
+  const ok = await askOnlineConfirm(tOn("offerDraw"), tOn("offerDrawConfirm"));
+  if (!ok) return;
   const myColor = activeGame.blackUid === currentUser.uid ? "b" : "w";
   try {
     await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: myColor });
