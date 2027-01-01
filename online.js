@@ -41,7 +41,7 @@ const gameControls = document.getElementById("onGameControls");
 
 const ON_TXT = {
   no: {
-    yourTurn: "Din tur!",
+    yourTurn: "Ditt trekk",
     oppTurn: "Venter på motstanderens trekk...",
     waitingOpp: "Venter på at en motstander blir med...",
     checkWarn: "Sjakk!",
@@ -90,9 +90,14 @@ const ON_TXT = {
     byResignation: "{loser} ga opp",
     byTimeout: "{loser} gikk tom for tid",
     byAgreement: "Partiet endte uavgjort"
+      rematchBtn: "Omkamp",
+    rematchWaiting: "Venter på omkamp...",
+    rematchAccept: "Godta omkamp!",
+    rematchStarting: "Starter omkamp...",
+
   },
   en: {
-    yourTurn: "Your turn!",
+    yourTurn: "Your move",
     oppTurn: "Waiting for opponent's move...",
     waitingOpp: "Waiting for an opponent to join...",
     checkWarn: "Check!",
@@ -141,6 +146,11 @@ const ON_TXT = {
     byResignation: "{loser} resigned",
     byTimeout: "{loser} ran out of time",
     byAgreement: "The game ended in a tie"
+      rematchBtn: "Rematch",
+    rematchWaiting: "Waiting for rematch...",
+    rematchAccept: "Accept rematch!",
+    rematchStarting: "Starting rematch...",
+
   }
 };
 
@@ -529,34 +539,78 @@ noBtn.onclick = () => cleanup(false);
 });
 }
 function showOnlineResultModal(title, reason, hideTrophy) {
-const modal = document.getElementById("winModal");
-if (!modal) return;
-const iconEl = document.getElementById("modalIcon");
-if (iconEl) iconEl.style.display = hideTrophy ? "none" : "flex";
-document.getElementById("winnerText").textContent = title;
-document.getElementById("reasonText").textContent = reason;
-const newBtn = document.getElementById("newGameBtn");
-const rematchBtn = document.getElementById("rematchBtn");
-if (rematchBtn) rematchBtn.style.display = "none";
-if (newBtn) {
-newBtn.textContent = tOn("backToLobby");
-newBtn.onclick = () => {
-modal.style.display = "none";
-if (rematchBtn) rematchBtn.style.display = "";
-activeGame = null;
-lastMoveCount = 0;
-syncUI();
-};
+  const modal = document.getElementById("winModal");
+  if (!modal) return;
+  const iconEl = document.getElementById("modalIcon");
+  if (iconEl) iconEl.style.display = hideTrophy ? "none" : "flex";
+  document.getElementById("winnerText").textContent = title;
+  document.getElementById("reasonText").textContent = reason;
+
+  const newBtn = document.getElementById("newGameBtn");
+  const rematchBtn = document.getElementById("rematchBtn");
+  const finishedGame = activeGame;
+  const isAborted = finishedGame && (finishedGame.winner === "aborted" || finishedGame.reason === "aborted");
+
+  if (rematchBtn) {
+    if (finishedGame && !isAborted) {
+      rematchBtn.style.display = "";
+      rematchBtn.disabled = false;
+      rematchBtn.textContent = finishedGame.rematchGameId ? tOn("rematchAccept") : tOn("rematchBtn");
+
+      rematchBtn.onclick = async () => {
+        rematchBtn.disabled = true;
+        rematchBtn.textContent = tOn("rematchStarting");
+        try {
+          if (finishedGame.rematchGameId) {
+            const targetId = finishedGame.rematchGameId;
+            modal.style.display = "none";
+            rematchBtn.style.display = "";
+            activeGame = null;
+            lastMoveCount = 0;
+            await apiJoinGame({ gameId: targetId });
+          } else {
+            rematchBtn.textContent = tOn("rematchWaiting");
+            const res = await apiCreateGame();
+            const newGameId = res && res.data && res.data.gameId;
+            if (newGameId) {
+              await updateDoc(doc(db, "games", finishedGame.id), { rematchGameId: newGameId });
+            }
+            modal.style.display = "none";
+            rematchBtn.style.display = "";
+          }
+        } catch (err) {
+          alert("Omkamp feilet: " + err.message);
+          rematchBtn.disabled = false;
+          rematchBtn.textContent = tOn("rematchBtn");
+        }
+      };
+    } else {
+      rematchBtn.style.display = "none";
+    }
+  }
+
+  if (newBtn) {
+    newBtn.textContent = tOn("backToLobby");
+    newBtn.onclick = () => {
+      modal.style.display = "none";
+      if (rematchBtn) rematchBtn.style.display = "";
+      activeGame = null;
+      lastMoveCount = 0;
+      syncUI();
+    };
+  }
+
+  const closeBtn = document.getElementById("closeModal");
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      modal.style.display = "none";
+      if (rematchBtn) rematchBtn.style.display = "";
+    };
+  }
+
+  modal.style.display = "flex";
 }
-const closeBtn = document.getElementById("closeModal");
-if (closeBtn) {
-closeBtn.onclick = () => {
-modal.style.display = "none";
-if (rematchBtn) rematchBtn.style.display = "";
-};
-}
-modal.style.display = "flex";
-}
+
 function syncUI() {
 const isEn = typeof currentLang !== "undefined" && currentLang === "en";
 document.getElementById("onLoginBtn").textContent = isEn ? "Log in with Google" : "Logg inn med Google";
@@ -675,6 +729,11 @@ modalReason = "";
 }
 statusEl.textContent = statusMsg;
 if (modalTitle && shownResultForGameId !== activeGame.id) {
+      const rBtn = document.getElementById("rematchBtn");
+    if (rBtn && activeGame.rematchGameId && !rBtn.disabled) {
+      rBtn.textContent = tOn("rematchAccept");
+    }
+
 shownResultForGameId = activeGame.id;
 showOnlineResultModal(modalTitle, modalReason, isDraw || isAborted);
 }
