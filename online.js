@@ -842,29 +842,29 @@ alert(e.message);
 }
 };
 document.getElementById("onDeclineDrawBtn").onclick = async () => {
-if (!activeGame) return;
-try {
-await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: null });
-} catch (e) {
-alert(e.message);
-}
+  if (!activeGame) return;
+  try {
+    await updateDoc(doc(db, "games", activeGame.id), { drawOfferBy: null });
+  } catch (e) {
+    alert(e.message);
+  }
 };
+
 onAuthStateChanged(auth, (user) => {
-currentUser = user;
-document.getElementById("onLoginArea").style.display = user ? "none" : "flex";
-document.getElementById("onUserRow").style.display = user ? "flex" : "none";
-if (user) {
-document.getElementById("onUserName").textContent = user.displayName || user.email.split("@")[0];
-startListeners(user.uid);
-} else {
-activeGame = null;
-syncUI();
-}
+  currentUser = user;
+  document.getElementById("onLoginArea").style.display = user ? "none" : "flex";
+  document.getElementById("onUserRow").style.display = user ? "flex" : "none";
+  document.getElementById("onLogoutBtn").style.display = user ? "inline-block" : "none";
+
+  if (user) {
+    document.getElementById("onUserName").textContent = user.displayName || user.email.split("@")[0];
+    startListeners(user.uid);
+  } else {
+    activeGame = null;
+    syncUI();
+  }
 });
+
 renderOnlineBoard();
 document.querySelectorAll(".lang-switch button").forEach(btn => btn.addEventListener("click", () => setTimeout(syncUI, 50)));
-
-
-
-
 

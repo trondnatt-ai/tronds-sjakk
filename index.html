@@ -773,15 +773,17 @@ html {
     <a href="#" id="nav-puzzles" onclick="showTab('puzzles'); return false;" data-i18n="nav_puzzles">Puzzles</a>
 <a href="#" id="nav-online" onclick="showTab('online'); return false;" style="color: #f6d365; font-weight: 700;">🌐 Online</a>
 
-    <a href="#om" onclick="showTab('spill');" data-i18n="nav_about">Om spillet</a>
+        <a href="#om" onclick="showTab('spill');" data-i18n="nav_about">Om spillet</a>
     
-    <!-- Språkvelger -->
+    <!-- Språkvelger og Logg ut -->
     <div class="lang-switch">
       <button onclick="setLanguage('no')">Norsk</button>
       <button onclick="setLanguage('en')">English</button>
+      <button id="onLogoutBtn" style="display:none; margin-left:8px; padding:4px 10px; font-size:0.8rem;">Logg ut</button>
     </div>
   </nav>
 </header>
+
 
 
 <main id="spill" class="tab-section active">
@@ -962,7 +964,6 @@ html {
 
           <div id="onUserRow" style="display:none; justify-content:space-between; align-items:center; font-size:0.85rem;">
             <span id="onUserName" style="font-weight:700;"></span>
-            <button id="onLogoutBtn" style="padding:4px 8px; font-size:0.8rem;">Logg ut</button>
           </div>
         </div>
 
