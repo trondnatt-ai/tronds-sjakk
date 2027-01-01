@@ -605,7 +605,7 @@ document.getElementById("onLogoutBtn").textContent = tOn("logout");
 document.getElementById("onCreateBtn").textContent = tOn("createBtn");
 const panelTitle = document.querySelector("#online .panel h1");
 if (panelTitle) {
-panelTitle.textContent = isEn ? "Online 12h + 15m" : "Online 12t + 15m";
+panelTitle.textContent = isEn ? " 12h + 15m" : " 12t + 15m";
 }
 const lobbyHeader = lobbyBox.querySelector("div");
 if (lobbyHeader) {
