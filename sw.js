@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tronds-sjakk-v71';
+const CACHE_NAME = 'tronds-sjakk-v72';
 
 const FILES = [
   './',
