@@ -751,7 +751,38 @@ html {
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.65);
 }
 
-</style>
+/* Dempet tekst og mørkt rullefelt i trekkboksen */
+#onMovesHistory,
+.history {
+  color: rgba(235, 224, 200, 0.62) !important;
+  scrollbar-width: thin;
+  scrollbar-color: #4f3a2b #141923;
+}
+
+#onMovesHistory::-webkit-scrollbar,
+.history::-webkit-scrollbar {
+  width: 8px;
+}
+
+#onMovesHistory::-webkit-scrollbar-track,
+.history::-webkit-scrollbar-track {
+  background: #141923;
+  border-radius: 6px;
+}
+
+#onMovesHistory::-webkit-scrollbar-thumb,
+.history::-webkit-scrollbar-thumb {
+  background: #4f3a2b;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 184, 75, 0.25);
+}
+
+#onMovesHistory::-webkit-scrollbar-thumb:hover,
+.history::-webkit-scrollbar-thumb:hover {
+  background: #6e523d;
+}
+
+
 
 </style>
 </head>
